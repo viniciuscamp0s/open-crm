@@ -1,0 +1,33 @@
+# OPEN-CRM: app + Postgres 17. Uso: preencha o .env (veja .env.example) e rode docker compose up -d --build.
+# A chave do primeiro acesso aparece em: docker compose logs app
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: opencrm
+      POSTGRES_DB: opencrm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U opencrm -d opencrm"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  app:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://opencrm:${POSTGRES_PASSWORD}@db:5432/opencrm
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  dados:

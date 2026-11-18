@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+# Os mesmos portões do CI (.github/workflows/ci.yml). Ligue com: npm run hooks:instalar
+set -e
+npm run typecheck
+npm run lint
+VITEST_MAX_WORKERS=${VITEST_MAX_WORKERS:-1} npm test
+npm run build

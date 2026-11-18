@@ -1,0 +1,46 @@
+{
+  "name": "open-crm",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OPEN-CRM: CRM de código aberto, self-host, em português. Criado por viniciuscamp0s_.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "biome lint .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verificar": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "db:migrar": "tsx scripts/db-migrar.ts",
+    "db:conferir": "tsx scripts/db-migrar.ts --conferir",
+    "hooks:instalar": "git config core.hooksPath .githooks"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "better-auth": "^1.7.7",
+    "kysely": "^0.29.6",
+    "next": "^16.3.3",
+    "pg": "^8.23.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "server-only": "^0.0.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.15",
+    "@types/node": "^22.20.2",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tsx": "^4.22.3",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.0"
+  }
+}

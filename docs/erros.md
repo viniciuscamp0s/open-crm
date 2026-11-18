@@ -1,0 +1,61 @@
+# Erros: mensagem → causa → solução
+
+Dois tipos de erro: os **códigos** que a tela e a API mostram (lista fechada em `lib/erros.ts`) e as **mensagens do
+log** do servidor (uma linha JSON com `nivel`, `escopo`, `msg` e o `requestId`). Para achar o log de uma tela que deu
+erro, procure pelo `X-Request-Id` da resposta.
+
+## Códigos da tela e da API
+
+| Código | O que a pessoa vê | Causa | Solução |
+|---|---|---|---|
+| `nao_autenticado` | Sua sessão terminou | Cookie de sessão vencido ou apagado | Entrar de novo |
+| `login_invalido` | E-mail ou senha incorretos | Credencial errada | Conferir; o dono pode gerar novo convite |
+| `muitas_tentativas` | Muitas tentativas | 10 tentativas de login em 15 min do mesmo IP | Esperar; atrás de proxy, configure `OPEN_CRM_PROXIES` |
+| `sem_permissao` | Seu papel não permite | Papel do espaço não tem a ação (`lib/papeis.ts`) | Dono ou admin muda o papel em Configurações |
+| `sem_espaco` | Você não participa de espaço | Conta sem vínculo | Pedir convite |
+| `dados_invalidos` | Campos inválidos | Entrada reprovada pelo esquema Zod; `campos` diz quais | Corrigir os campos marcados |
+| `nao_encontrado` | Registro não encontrado | Apagado, ou de outro espaço (o isolamento esconde) | Voltar à lista |
+| `conflito` | Já existe registro igual | Violação de unicidade no banco | Usar o registro existente |
+| `telefone_em_uso` | Já existe contato com esse telefone | Telefone é único por espaço | Abrir o contato existente |
+| `telefone_invalido` | Telefone inválido | Não passou em `lib/telefone.ts` | Digitar DDD e número; outro país com `+` |
+| `campos_obrigatorios` | Preencha os obrigatórios da etapa | A etapa de destino exige campos vazios; `campos` traz os nomes | Preencher no negócio e mover de novo |
+| `motivo_obrigatorio` | Diga o motivo da perda | Perder sem motivo | Escrever o motivo |
+| `negocio_fechado` | Negócio já está fechado | Mover negócio ganho ou perdido | Reabrir antes |
+| `etapa_com_negocios` | Etapa ainda tem negócios | Excluir etapa sem dizer para onde vão | Escolher a etapa de destino |
+| `ultima_etapa` | Funil precisa de uma etapa | Excluir a única etapa | Criar outra antes |
+| `funil_padrao` | Funil padrão não pode ser excluído | É o funil padrão | Marcar outro como padrão |
+| `funil_com_negocios` | Funil ainda tem negócios | Excluir funil com negócios | Mover os negócios antes |
+| `campo_chave_em_uso` | Já existe campo com essa chave | Rótulo gera a mesma chave de outro campo | Usar outro nome |
+| `convite_invalido` | Convite não vale mais | Usado, vencido (7 dias) ou cancelado | Gerar novo link |
+| `email_em_uso` | Já existe conta com esse e-mail | A pessoa já tem conta | Entrar e abrir o link do convite de novo |
+| `primeiro_acesso_fechado` | Primeiro acesso já foi feito | Já existe conta na instalação | Entrar com a conta criada |
+| `chave_primeiro_acesso_invalida` | Chave incorreta | Chave diferente da impressa no log | Copiar do log (`docker compose logs app`) |
+| `dono_unico` | O espaço precisa de um dono | Rebaixar ou remover o único dono | Passar o papel de dono antes |
+| `importacao_vazia` | Planilha sem linhas | CSV só com cabeçalho | Conferir o arquivo |
+| `importacao_grande` | Passa do limite de linhas | Mais de 5.000 linhas | Dividir o arquivo |
+| `arquivo_grande` | Arquivo grande demais | CSV acima de 2 MB | Dividir o arquivo |
+| `logo_invalida` | Logo inválida | Não é PNG, JPG ou WEBP, ou passa de 256 KB | Exportar a logo em PNG menor |
+| `falha_interna` | Algo deu errado do nosso lado | Erro inesperado | Procurar o `requestId` no log; a pilha completa está lá |
+
+## Mensagens do log
+
+| Mensagem no log | Causa | Solução |
+|---|---|---|
+| `ambiente_invalido` (escopo `boot`) | Variável obrigatória vazia, curta ou repetida; o campo `solucao` diz qual | Corrigir o `.env` e subir de novo. O servidor não sobe quebrado |
+| `banco_sem_url` | `DATABASE_URL` vazia em produção | Definir a string de conexão do Postgres |
+| `segredo_auth_curto` | `BETTER_AUTH_SECRET` ausente ou com menos de 32 caracteres | `openssl rand -base64 48` |
+| `chave_cifra_ausente` | `OPEN_CRM_CHAVE_CIFRA` ausente na hora de cifrar um segredo | Definir a variável (32+ caracteres) |
+| `segredo_interno_ausente` (resposta 503 do `/api/interno/tick`) | `OPEN_CRM_SEGREDO_INTERNO` vazio | Definir a variável; o cron usa `Authorization: Bearer <valor>` |
+| `migracao_falhou: <arquivo>: <motivo>` | O SQL da migração deu erro | Ler o motivo; corrigir num arquivo novo |
+| `migracao_editada_depois_de_aplicada: <arquivo>` | Alguém editou uma migração já aplicada | Desfazer a edição (git) e escrever migração nova |
+| `migracao_sumiu: <arquivo>` | Migração registrada no banco não existe mais nos arquivos | Restaurar o arquivo |
+| `migracao_custom_fora_da_faixa: <arquivo>` | Migração em `custom/migrations` fora de 9000 a 9999 | Renomear para 9000+ |
+| `migracao_oficial_na_faixa_custom: <arquivo>` | Migração oficial com número 9000+ | Usar número abaixo de 9000 |
+| `migracao_numero_repetido` | Dois arquivos com o mesmo número | Renumerar o mais novo |
+| `migracao_nome_invalido` | Nome fora do padrão `NNNN_descricao.sql` | Renomear |
+| `consulta_lenta` | Consulta passou de 300 ms (campo `duracaoMs` e `sql`) | Índice que falta ou volume grande; o SQL vem sem os valores |
+| `consulta_falhou` | Erro do banco numa consulta | Ver `erro.codigo` (código do Postgres) e `erro.pilha` |
+| `falha_inesperada` | Erro não previsto numa função de CRM | Ver `erro.pilha` e o `requestId` |
+| `tarefa_reagendada` / `tarefa_desistida` (escopo `fila`) | Tarefa agendada falhou; `motivo` diz por quê | Reagendada tenta de novo sozinha; desistida precisa de correção |
+| `saude_degradada` | `/api/health/deep` viu o banco ou a fila falhar | Conferir o Postgres |
+| `marca_indisponivel` | A tela não leu a marca (banco fora) | A tela usa a marca padrão até o banco voltar |

@@ -1,0 +1,61 @@
+# Banco e isolamento entre espaços
+
+Postgres 17 puro, acessado por Kysely. Funciona em Docker, Supabase, Neon ou qualquer Postgres pelo `DATABASE_URL`.
+Sem `DATABASE_URL`, o desenvolvimento roda PGlite (o mesmo Postgres em WASM) em `.data/pglite`.
+
+## As duas proteções
+
+1. **RLS (Row Level Security).** Toda tabela de negócio tem a política "só o espaço da transação". O código entra
+   por `comEspaco()` (`server/db/contexto.ts`), que assume o papel `open_crm_app` e grava `app.workspace_id` só
+   para aquela transação. O papel `open_crm_app` não é dono das tabelas, então o RLS vale até com conexão de
+   superusuário.
+2. **Chave estrangeira composta `(workspace_id, id)`.** Um negócio só aponta para contato, etapa ou responsável do
+   mesmo espaço; o banco recusa o resto, mesmo no caminho de sistema.
+
+E, por cima das duas, toda consulta filtra `workspace_id` no código. As três coisas são conferidas por
+`tests/integracao/isolamento.test.ts`.
+
+## Caminho de sistema
+
+`sistema()` acessa o banco sem RLS. Só para o que vem antes de existir espaço escolhido ou é da instalação inteira:
+login, lista de espaços do usuário, aceite de convite, primeiro acesso, marca e fila. Nada de dado de cliente.
+
+## Tabela nova
+
+Toda tabela com dado de um espaço precisa destas três coisas:
+
+```sql
+create table minha_tabela (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references workspaces (id) on delete cascade,
+  contato_id uuid,
+  -- ...suas colunas...
+  unique (workspace_id, id),
+  constraint minha_tabela_contato_fk foreign key (workspace_id, contato_id)
+    references contatos (workspace_id, id) on delete set null (contato_id)
+);
+select open_crm_proteger('minha_tabela'); -- liga o RLS, cria a política e dá os grants
+```
+
+O teste "toda tabela com workspace_id tem RLS ligado" reprova a tabela que esquecer a última linha. Depois, espelhe
+a tabela em `server/db/tipos.ts`.
+
+## Migrações
+
+- Arquivo `NNNN_descricao.sql`, SQL puro, com um comentário no topo dizendo o porquê.
+- Oficiais em `db/migrations/` (0001 a 8999). De quem instala em `custom/migrations/` (9000 a 9999).
+- Cada arquivo roda numa transação junto com o registro em `schema_migrations` (nome e hash).
+- Migração aplicada não se edita: o executor (`server/db/migrar.ts`) recusa subir se o hash mudou. Correção vai num
+  arquivo novo.
+- Em produção, o servidor migra sozinho ao subir, com trava (`pg_advisory_lock`) para várias instâncias. Para
+  migrar à mão: `npm run db:migrar` (e `npm run db:conferir` só mostra o que falta).
+
+## Tipos de dado
+
+| Dado | Como fica |
+|---|---|
+| Dinheiro | `bigint` em centavos (`valor_centavos`) |
+| Telefone | só dígitos com código do país (`5511988887777`), único por espaço em `contatos` |
+| Data sem hora | `date`, lida como texto `AAAA-MM-DD` (nunca anda um dia por fuso) |
+| Data com hora | `timestamptz` em UTC; a tela converte para `OPEN_CRM_FUSO` |
+| Campos personalizados | `campos jsonb`, chave = `campos_def.chave` (nunca muda) |

@@ -1,0 +1,81 @@
+# AGENTS.md
+
+Guia para IAs (Claude Code, Codex, Cursor e outras) que trabalham neste repositório. É a fonte única: o `CLAUDE.md`
+só aponta para cá.
+
+**Para quem é:** quem clonou o OPEN-CRM e quer instalar, personalizar ou estender. O repositório é seu (licença MIT);
+não existe zona proibida. O que existe são regras que mantêm o sistema seguro e fácil de atualizar.
+
+## Antes de mexer, leia o documento da área
+
+| Área | Documento | Regra que mais quebra |
+|---|---|---|
+| Visão geral e pastas | `docs/arquitetura.md` | Regra pura em `lib/`, I/O em `server/`, tela em `app/` |
+| Decisões da v1 | `docs/desenho-v1.md` | Mudou uma decisão, muda o documento no mesmo commit |
+| Banco e isolamento | `docs/banco.md` | Tabela nova com `workspace_id` passa por `open_crm_proteger` e usa chave composta |
+| Erros | `docs/erros.md` | Código novo entra em `lib/erros.ts` e em `docs/erros.md` juntos |
+| Observabilidade | `docs/observabilidade.md` | Nunca segredo nem dado pessoal em `msg` de log |
+| Instalação e deploy | `docs/deploy.md` | Variável nova entra em `lib/ambiente.ts` e no `.env.example` |
+| Personalização | `docs/personalizacao.md` | Mudança de quem instala mora em `custom/` |
+
+Skills prontas (mesmo conteúdo em `.claude/skills/` e `.agents/skills/`): `instalar`, `personalizar`,
+`criar-campo-e-funil`.
+
+## Regras
+
+1. **Isolamento entre espaços é sagrado.** Dado de negócio só se lê e escreve dentro de `comEspaco()`
+   (`server/db/contexto.ts`) e toda consulta filtra `workspace_id`, mesmo com o RLS ligado. O teste
+   `tests/integracao/isolamento.test.ts` é portão: se ele falhar, nada sobe.
+2. **Função de servidor devolve `Resultado`** (`lib/resultado.ts`): `{ ok: true, data }` ou
+   `{ ok: false, error: { code, message } }`. Erro esperado nunca é exceção, e mensagem do banco nunca chega à tela.
+3. **Zod na borda.** Toda entrada que vem de formulário, rota ou API passa por um esquema antes de virar dado
+   (`server/crm/esquemas.ts`). Tipo TypeScript não é validação.
+4. **`lib/` é puro**: sem banco, sem rede, sem `Date.now()` solto (o relógio entra por parâmetro). Regra de negócio
+   nova nasce lá, com teste em `tests/unidade/`.
+5. **Migração aplicada não se edita.** Correção vai num arquivo novo. Oficiais: `db/migrations/` (0001 a 8999).
+   De quem instala: `custom/migrations/` (9000 a 9999).
+6. **Segredo nunca em log, nunca no git.** Segredo de integração guardado no banco passa por `server/cifra.ts`.
+   Rota de máquina (cron, webhook) recusa tudo quando o segredo falta no ambiente.
+7. **Arquivo de código com até 350 linhas.** Passou, divida por responsabilidade.
+8. **Documento responsável muda junto** com comportamento, comando, schema ou variável, no mesmo commit.
+   `tests/unidade/documentacao.test.ts` reprova caminho citado que não existe, código de erro sem documentação e
+   variável de ambiente fora da lista.
+9. **Sem telemetria.** Nenhuma chamada para fora que quem instala não configurou.
+
+## Comandos
+
+| O que | Comando |
+|---|---|
+| Rodar em desenvolvimento (PGlite, sem instalar banco) | `npm run dev` |
+| Tipos | `npm run typecheck` |
+| Lint | `npm run lint` |
+| Testes | `npm test` (em PC com pouca memória: `VITEST_MAX_WORKERS=1 npm test`) |
+| Build | `npm run build` |
+| Tudo que o CI roda | `npm run verificar` |
+| Migrar um Postgres de verdade | `npm run db:migrar` |
+
+Os mesmos portões rodam no CI (`.github/workflows/ci.yml`) e no gancho local `.githooks/pre-push`
+(ligue com `npm run hooks:instalar`).
+
+## Onde fica cada coisa
+
+| Quero mexer em | Arquivo |
+|---|---|
+| Uma regra de negócio (cálculo, validação) | `lib/` |
+| Leitura ou escrita de contato, empresa, negócio, tarefa | `server/crm/` |
+| Quem pode o quê | `lib/papeis.ts` |
+| Login, convite, primeiro acesso | `server/auth/` |
+| Uma tela | `app/(app)/<tela>/page.tsx` e o `actions.ts` ao lado |
+| Cores e componentes visuais | `app/globals.css` |
+| Tarefa agendada | `server/fila/fila.ts` (`registrarTipo` e `enfileirar`) |
+| Subida do servidor | `server/boot.ts` |
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
