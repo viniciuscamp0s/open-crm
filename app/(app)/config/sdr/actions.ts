@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { type EstadoForm, lerForm, paraEstado } from "@/app/_acoes";
+import { pode } from "@/lib/papeis";
 import { falha } from "@/lib/resultado";
 import { sessaoAtual } from "@/server/auth/sessao";
 import {
@@ -41,6 +42,8 @@ export async function acaoAdicionarFaq(_: EstadoForm, dados: FormData): Promise<
 
 export async function acaoAdicionarPdf(_: EstadoForm, dados: FormData): Promise<EstadoForm> {
   const { ctx } = await sessaoAtual();
+  // Papel antes de abrir o arquivo: quem não configura não faz o servidor ler PDF à toa.
+  if (!pode(ctx.papel, "configurar")) return paraEstado(falha("sem_permissao"));
   const arquivo = dados.get("arquivo");
   if (!(arquivo instanceof File) || arquivo.size === 0) return paraEstado(falha("pdf_invalido", ["arquivo"]));
   if (arquivo.size > TETO_PDF_BYTES) return paraEstado(falha("arquivo_grande", ["arquivo"]));
