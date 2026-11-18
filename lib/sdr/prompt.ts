@@ -64,17 +64,27 @@ export type DadosDoContato = {
   negocios: { titulo: string; etapa: string; status: string }[];
 };
 
+/**
+ * Dado cadastrado por terceiros (nome vindo do formulário público, por exemplo) entra no prompt numa linha só e
+ * curto: sem quebra de linha não dá para abrir uma seção nova de instruções dentro do bloco do contato.
+ */
+export function dadoDeTerceiro(texto: string, max = 80): string {
+  const limpo = [...texto].map((ch) => (/[\p{Cc}\u2028\u2029]/u.test(ch) ? " " : ch)).join("").replace(/\s+/g, " ").trim();
+  return limpo.length > max ? `${limpo.slice(0, max - 1)}…` : limpo;
+}
+
 export function blocoDoContato(c: DadosDoContato): string {
   const linhas = [
-    `Nome no CRM: ${c.nome}`,
+    `Nome no CRM: ${dadoDeTerceiro(c.nome)}`,
     `Telefone: ${c.telefone ? formatarTelefone(c.telefone) : "não informado"}`,
-    `E-mail: ${c.email ?? "não informado"}`,
+    `E-mail: ${c.email ? dadoDeTerceiro(c.email, 120) : "não informado"}`,
   ];
-  if (c.empresa) linhas.push(`Empresa: ${c.empresa}`);
+  if (c.empresa) linhas.push(`Empresa: ${dadoDeTerceiro(c.empresa)}`);
   if (c.negocios.length) {
-    linhas.push(
-      `Negócios: ${c.negocios.map((n) => `${n.titulo} (etapa ${n.etapa}, ${n.status})`).join("; ")}`,
-    );
+    const negocios = c.negocios
+      .slice(0, 5)
+      .map((n) => `${dadoDeTerceiro(n.titulo)} (etapa ${dadoDeTerceiro(n.etapa, 40)}, ${n.status})`);
+    linhas.push(`Negócios: ${negocios.join("; ")}`);
   }
   return `# Contato\n${linhas.join("\n")}`;
 }

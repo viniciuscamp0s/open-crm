@@ -10,7 +10,7 @@ erro, procure pelo `X-Request-Id` da resposta.
 |---|---|---|---|
 | `nao_autenticado` | Sua sessão terminou | Cookie de sessão vencido ou apagado | Entrar de novo |
 | `login_invalido` | E-mail ou senha incorretos | Credencial errada | Conferir; o dono pode gerar novo convite |
-| `muitas_tentativas` | Muitas tentativas | 10 tentativas de login em 15 min do mesmo IP | Esperar; atrás de proxy, configure `OPEN_CRM_PROXIES` |
+| `muitas_tentativas` | Muitas tentativas | Mais de 10 tentativas de login em 15 min no mesmo e-mail, ou 30 do mesmo IP (contadas no banco, `server/auth/limite-login.ts`) | Esperar; atrás de proxy, configure `OPEN_CRM_PROXIES` |
 | `sem_permissao` | Seu papel não permite | Papel do espaço não tem a ação (`lib/papeis.ts`) | Dono ou admin muda o papel em Configurações |
 | `sem_espaco` | Você não participa de espaço | Conta sem vínculo | Pedir convite |
 | `dados_invalidos` | Campos inválidos | Entrada reprovada pelo esquema Zod; `campos` diz quais | Corrigir os campos marcados |

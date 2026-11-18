@@ -28,6 +28,13 @@ npm start
 
 `npm start` sobe na porta 3000. Variáveis no ambiente ou num `.env` carregado pelo seu gerenciador de processo.
 
+## Domínio e https
+
+O `docker-compose.yml` abre a porta 3000 só para a própria máquina (`127.0.0.1`). Para usar pela internet, ponha
+um proxy reverso com https na frente (Caddy é o mais simples: `crm.suaempresa.com.br { reverse_proxy localhost:3000 }`
+emite o certificado sozinho), use `APP_URL` com `https://` e ponha o IP do proxy em `OPEN_CRM_PROXIES` se ele não
+estiver na mesma máquina. Sem https, senha e sessão trafegam abertas.
+
 ## Variáveis
 
 A lista completa, com o que cada uma faz, está em `.env.example` (e, no código, em `lib/ambiente.ts`).

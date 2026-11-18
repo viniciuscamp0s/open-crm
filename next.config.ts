@@ -11,6 +11,21 @@ const config: NextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "6mb" },
   },
+  // Nenhuma página pode ser emoldurada por outro site (clickjacking), o navegador não adivinha tipo de arquivo
+  // e o endereço (que pode ter token de convite ou de entrada) nunca vai no Referer para outro site.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+    ];
+  },
 };
 
 export default config;

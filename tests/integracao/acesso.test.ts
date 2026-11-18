@@ -2,6 +2,7 @@ import { sql } from "kysely";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { reiniciarAuthParaTestes } from "@/server/auth/auth";
 import { aceitarConvite, aceitarConviteComContaNova, criarConvite, lerConvite } from "@/server/auth/convites";
+import { loginPermitido } from "@/server/auth/limite-login";
 import { chavePrimeiroAcesso, portaAberta, realizarPrimeiroAcesso } from "@/server/auth/primeiro-acesso";
 import { espacosDoUsuario, mudarPapel, removerMembro } from "@/server/espacos";
 import { donoDaInstalacao, marcaAtual, salvarMarca } from "@/server/instalacao";
@@ -155,5 +156,18 @@ describe("convites", () => {
     });
     expect((await mudarPapel(dono, { userId: admin, papel: "dono" })).ok).toBe(true);
     expect((await mudarPapel(dono, { userId: e.userId, papel: "membro" })).ok).toBe(true);
+  });
+});
+
+describe("limite de login da tela", () => {
+  it("barra a 11ª tentativa no mesmo e-mail e a 31ª do mesmo IP, e reabre depois da janela", async () => {
+    const t0 = 1_800_000_000_000;
+    for (let i = 0; i < 10; i++) expect(await loginPermitido("ana@exemplo.test", null, t0 + i)).toBe(true);
+    expect(await loginPermitido("ana@exemplo.test", null, t0 + 11)).toBe(false);
+    expect(await loginPermitido("outra@exemplo.test", null, t0 + 12)).toBe(true);
+    expect(await loginPermitido("ana@exemplo.test", null, t0 + 15 * 60 * 1000 + 1)).toBe(true);
+    for (let i = 0; i < 30; i++)
+      expect(await loginPermitido(`p${i}@exemplo.test`, "203.0.113.50", t0 + i)).toBe(true);
+    expect(await loginPermitido("p99@exemplo.test", "203.0.113.50", t0 + 31)).toBe(false);
   });
 });

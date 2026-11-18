@@ -11,7 +11,7 @@ export const JANELA_DO_LOGIN_S = 15 * 60;
 
 // Só o loopback é proxy confiável: o x-forwarded-for é lido da direita para a esquerda até o primeiro
 // endereço fora da lista. Atrás de um proxy reverso seu, acrescente o endereço dele em OPEN_CRM_PROXIES.
-function proxiesConfiaveis(): string[] {
+export function proxiesConfiaveis(): string[] {
   const extras = (process.env.OPEN_CRM_PROXIES ?? "")
     .split(",")
     .map((s) => s.trim())

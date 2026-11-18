@@ -59,7 +59,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   // teto por link (300 por minuto), que nenhum cabeçalho contorna.
   const confiaveis = ["127.0.0.1/32", "::1", ...(process.env.OPEN_CRM_PROXIES ?? "").split(",").map((s) => s.trim()).filter(Boolean)];
   const visitante = ipDoVisitante(request.headers.get("x-forwarded-for"), confiaveis) ?? "?";
-  if (!dentroDoLimite(`entrada:${token}`, 300) || !dentroDoLimite(`entrada:${token}:${visitante}`, 20))
+  // Token fora do formato nem entra no limitador (senão cada token inventado vira uma chave nova na memória).
+  if (!/^[A-Za-z0-9_-]{32}$/.test(token)) return erro("nao_encontrado");
+  // O teto por visitante vem antes: quem estoura o dele não consome o teto do link.
+  if (!dentroDoLimite(`entrada:${token}:${visitante}`, 20) || !dentroDoLimite(`entrada:${token}`, 300))
     return erro("muitas_requisicoes");
   const bruto = await lerCorpo(request, TETO);
   if (bruto === null) return erro("arquivo_grande");

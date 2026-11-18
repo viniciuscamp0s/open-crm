@@ -4,9 +4,11 @@ import { APIError } from "better-auth/api";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { type EstadoForm, lerForm } from "@/app/_acoes";
+import { ipDoVisitante } from "@/lib/ip";
 import { falha } from "@/lib/resultado";
-import { getAuth } from "@/server/auth/auth";
+import { getAuth, proxiesConfiaveis } from "@/server/auth/auth";
 import { aceitarConvite, aceitarConviteComContaNova } from "@/server/auth/convites";
+import { loginPermitido } from "@/server/auth/limite-login";
 import { realizarPrimeiroAcesso } from "@/server/auth/primeiro-acesso";
 import { COOKIE_ESPACO, usuarioAtual } from "@/server/auth/sessao";
 import { log } from "@/server/log";
@@ -23,7 +25,10 @@ function destinoSeguro(voltar: string | undefined): string {
 
 async function entrarCom(email: string, senha: string): Promise<EstadoForm | null> {
   try {
-    await getAuth().api.signInEmail({ body: { email, password: senha }, headers: await headers() });
+    const h = await headers();
+    const ip = ipDoVisitante(h.get("x-forwarded-for"), proxiesConfiaveis());
+    if (!(await loginPermitido(email, ip))) return erro("muitas_tentativas");
+    await getAuth().api.signInEmail({ body: { email, password: senha }, headers: h });
     return null;
   } catch (e) {
     if (e instanceof APIError)

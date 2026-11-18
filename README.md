@@ -87,6 +87,17 @@ docker compose up -d --build
 docker compose logs app   # mostra a chave do primeiro acesso
 ```
 
+### Na mão, sem Docker (Node 22+ e um Postgres 17)
+
+```bash
+git clone https://github.com/viniciuscamp0s/open-crm.git
+cd open-crm
+cp .env.example .env      # preencha os segredos e a DATABASE_URL do seu Postgres
+npm ci
+npm run build
+npm start                 # migra o banco sozinho e mostra a chave do primeiro acesso no terminal
+```
+
 Abra `http://localhost:3000/primeiro-acesso`, cole a chave e crie a sua conta. Guia completo, Postgres de fora
 (Supabase, Neon), cron, WhatsApp e backup: `docs/deploy.md`.
 

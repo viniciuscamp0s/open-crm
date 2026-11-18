@@ -24,8 +24,9 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgres://opencrm:${POSTGRES_PASSWORD}@db:5432/opencrm
+    # Só nesta máquina: na internet, ponha um proxy com https na frente (docs/deploy.md, "Domínio e https").
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       db:
         condition: service_healthy
