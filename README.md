@@ -37,8 +37,24 @@ Detalhes de cada parte em `docs/` (comece por `docs/arquitetura.md`).
 
 ## Requisitos
 
-Medição em andamento: o pico de memória do build e do app rodando com dados de exemplo será medido de verdade
-e publicado aqui (nada de estimativa). Por enquanto: Docker com Compose, ou Node 22+ e um Postgres 17.
+Docker com Compose, ou Node 22+ e um Postgres 17.
+
+| | Mínimo | Recomendado |
+|---|---|---|
+| Memória (RAM) | 2 GB | 4 GB |
+
+De onde saem esses números (medidos em 18/11/2026, Node 24, memória física somada de todos os processos):
+
+| O que foi medido | Pico |
+|---|---|
+| `npm run build` (o momento mais pesado) | 1.719 MB |
+| App rodando (`npm start`), parado | 141 MB |
+| App com 5.000 contatos, 2.000 negócios e 3.000 tarefas, sob 450 chamadas de API e 50 telas em 5 minutos | 372 MB |
+| Postgres 17 durante essa carga | 167 MB |
+
+O mínimo cobre o build e, depois dele, o app e o banco com folga para o sistema. Com 2 GB, faça o build com o app
+parado (ou em outra máquina, subindo só a imagem pronta). O recomendado deixa espaço para o WhatsApp (Evolution
+API), que não entrou nesta medição, e para o sistema operacional.
 
 ## Instalação (cerca de 20 minutos)
 

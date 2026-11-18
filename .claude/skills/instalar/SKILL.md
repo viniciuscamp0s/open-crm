@@ -7,7 +7,8 @@ description: Instala o OPEN-CRM do zero (Docker ou Node), gera os segredos, sobe
 
 Você faz; não mande a pessoa fazer o que você consegue rodar. Nunca mostre segredo no chat.
 
-1. Confira os requisitos: Docker com Compose, ou Node 22+ e um Postgres 17.
+1. Confira os requisitos: Docker com Compose, ou Node 22+ e um Postgres 17; memória de 2 GB no mínimo (o build
+   chega a 1,7 GB) e 4 GB recomendados (números medidos no `README.md`, seção Requisitos).
 2. Copie `.env.example` para `.env`. Gere cada segredo com `openssl rand -base64 48` (valores diferentes) para
    `BETTER_AUTH_SECRET`, `OPEN_CRM_SEGREDO_INTERNO` e `OPEN_CRM_CHAVE_CIFRA`, e `POSTGRES_PASSWORD` com
    `openssl rand -hex 24`. Escreva direto no arquivo, sem imprimir os valores.
