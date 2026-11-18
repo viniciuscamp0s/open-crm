@@ -126,8 +126,10 @@ consegue criar lead, nada mais. Desligar ou excluir o link corta na hora.
 Precisa de telefone **ou** e-mail (`lead_sem_contato`). O contato é achado pelo telefone, depois pelo e-mail; se não
 existe, é criado. Se o link tem etapa, cria o negócio nela, a não ser que o contato já tenha negócio aberto naquele
 funil ou que a etapa exija campo obrigatório. Campo escondido `_site` preenchido (robô) recebe resposta de sucesso e
-nada é gravado. Limite: 20 leads por minuto por visitante e 300 por link.
+nada é gravado. Limite: 20 leads por minuto por visitante e 300 por link. O IP do visitante é lido da direita do x-forwarded-for,
+pulando os proxies confiáveis (`OPEN_CRM_PROXIES`); sem proxy seu na frente, vale o teto por link.
 
-Resposta: JSON → `201 { "data": { "contato_id", "negocio_id", "novo" } }`. Formulário → redireciona (303) para a
+Resposta: JSON → `201 { "ok": true }`, igual para contato novo, já existente ou robô (o link público não revela quem
+já está no CRM; quem precisa dos ids usa a API v1). Formulário → redireciona (303) para a
 página de obrigado do link ou mostra uma página simples de "recebemos". A tela de Integrações mostra o formulário HTML
 pronto para colar no site.

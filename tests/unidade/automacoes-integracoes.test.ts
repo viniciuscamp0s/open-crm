@@ -137,3 +137,14 @@ describe("lead do link de entrada", () => {
     expect(lerLead({ email: "a@b.com", _site: "spam" })).toEqual({ ok: false, motivo: "armadilha" });
   });
 });
+
+describe("IP do visitante", () => {
+  it("lê da direita, pula proxy confiável e ignora o que o visitante inventa no começo", async () => {
+    const { ipDoVisitante } = await import("@/lib/ip");
+    const confiaveis = ["127.0.0.1/32", "10.0.0.0/8"];
+    expect(ipDoVisitante("1.2.3.4, 203.0.113.9, 10.0.0.2", confiaveis)).toBe("203.0.113.9");
+    expect(ipDoVisitante("203.0.113.9", confiaveis)).toBe("203.0.113.9");
+    expect(ipDoVisitante("127.0.0.1", confiaveis)).toBeNull();
+    expect(ipDoVisitante(null, confiaveis)).toBeNull();
+  });
+});

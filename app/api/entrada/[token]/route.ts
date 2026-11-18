@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ipDoVisitante } from "@/lib/ip";
 import { falha } from "@/lib/resultado";
 import { statusDoErro } from "@/server/api/http";
 import { receberLead } from "@/server/entrada/receber";
@@ -7,7 +8,7 @@ import { dentroDoLimite } from "@/server/http/limite";
 
 // Link de entrada de lead (docs/api.md): POST de formulário de site (urlencoded ou multipart), de n8n ou
 // Zapier (JSON). Aberto a qualquer origem (CORS), porque o formulário mora no site de quem instala. O link
-// só cria lead; limite de 20 por minuto por visitante e 300 por minuto por link.
+// só cria lead e não devolve dado nenhum; limite de 20 por minuto por visitante e 300 por minuto por link.
 export const dynamic = "force-dynamic";
 
 const TETO = 64 * 1024;
@@ -54,7 +55,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
     const r = falha(code);
     return NextResponse.json(r.ok ? {} : { error: r.error }, { status: statusDoErro(code), headers: CORS });
   };
-  const visitante = (request.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "?";
+  // Sem proxy reverso confiável à frente (OPEN_CRM_PROXIES), o cabeçalho pode ser inventado: aí vale só o
+  // teto por link (300 por minuto), que nenhum cabeçalho contorna.
+  const confiaveis = ["127.0.0.1/32", "::1", ...(process.env.OPEN_CRM_PROXIES ?? "").split(",").map((s) => s.trim()).filter(Boolean)];
+  const visitante = ipDoVisitante(request.headers.get("x-forwarded-for"), confiaveis) ?? "?";
   if (!dentroDoLimite(`entrada:${token}`, 300) || !dentroDoLimite(`entrada:${token}:${visitante}`, 20))
     return erro("muitas_requisicoes");
   const bruto = await lerCorpo(request, TETO);
@@ -67,8 +71,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
     if (r.data.urlObrigado) return NextResponse.redirect(r.data.urlObrigado, { status: 303, headers: CORS });
     return new NextResponse(PAGINA_OK, { status: 200, headers: { ...CORS, "content-type": "text/html; charset=utf-8" } });
   }
-  return NextResponse.json(
-    { data: { contato_id: r.data.contatoId, negocio_id: r.data.negocioId, novo: r.data.novo } },
-    { status: 201, headers: CORS },
-  );
+  // Resposta igual para contato novo, já existente ou robô: o link público não revela quem já está no CRM.
+  // Quem precisa dos ids usa a API v1, com chave.
+  return NextResponse.json({ ok: true }, { status: 201, headers: CORS });
 }

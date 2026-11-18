@@ -212,10 +212,10 @@ describe("link de entrada de lead", () => {
     const r = await entrada(pedido(token, JSON.stringify({ name: "Ana", phone: "11988887777", utm_source: "google" }), "application/json"), tk(token));
     expect(r.status).toBe(201);
     expect(r.headers.get("access-control-allow-origin")).toBe("*");
-    const corpo = (await r.json()) as { data: { contato_id: string; negocio_id: string; novo: boolean } };
-    expect(corpo.data.novo).toBe(true);
+    expect(await r.json()).toEqual({ ok: true }); // nada que revele se o contato já existia
+    const contatoCriado = await banco.db.selectFrom("contatos").select("id").executeTakeFirstOrThrow();
     const negocio = await banco.db.selectFrom("negocios").select(["etapa_id", "contato_id"]).executeTakeFirstOrThrow();
-    expect(negocio).toEqual({ etapa_id: etapa.id, contato_id: corpo.data.contato_id });
+    expect(negocio).toEqual({ etapa_id: etapa.id, contato_id: contatoCriado.id });
     const de_novo = await entrada(pedido(token, "nome=Ana+Lima&telefone=%2811%29+98888-7777", "application/x-www-form-urlencoded"), tk(token));
     expect(de_novo.status).toBe(200);
     expect(await banco.db.selectFrom("contatos").selectAll().execute()).toHaveLength(1);
@@ -237,11 +237,16 @@ describe("link de entrada de lead", () => {
     expect((await entradaOptions()).status).toBe(204);
   });
 
-  it("limite por visitante", async () => {
+  it("limite por visitante: o IP vem da direita do x-forwarded-for, inventar o começo não escapa", async () => {
     const { token } = dado(await criarLink(ctx, { nome: "LP" }));
     let ultimo = 0;
     for (let i = 0; i < 21; i++) {
-      ultimo = (await entrada(pedido(token, JSON.stringify({ email: `l${i}@x.com` }), "application/json"), tk(token))).status;
+      const p = new Request(`http://localhost/api/entrada/${token}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": `10.9.${i}.1, 203.0.113.7, 127.0.0.1` },
+        body: JSON.stringify({ email: `l${i}@x.com` }),
+      });
+      ultimo = (await entrada(p, tk(token))).status;
     }
     expect(ultimo).toBe(429);
   });
