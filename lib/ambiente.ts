@@ -86,6 +86,12 @@ export const VARIAVEIS: Variavel[] = [
     descricao:
       "Endereço que a Evolution usa para avisar o CRM (padrão APP_URL). Use http://app:3000 quando os dois rodam no mesmo docker-compose",
   },
+  {
+    nome: "OPEN_CRM_WEBHOOK_REDE_INTERNA",
+    producao: "opcional",
+    descricao:
+      "1 libera webhook de saída para http e endereço interno (n8n na mesma máquina ou rede). Deixe vazio se o destino é público",
+  },
   { nome: "LOG_NIVEL", producao: "opcional", descricao: "debug, info, aviso ou erro (padrão info)" },
 ];
 

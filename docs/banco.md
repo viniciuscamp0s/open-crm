@@ -56,6 +56,21 @@ a tabela em `server/db/tipos.ts`.
 A fila (`fila_tarefas`) continua de sistema; o papel do app só pode **inserir** nela, no próprio espaço, para a
 tarefa nascer na mesma transação do dado que a criou.
 
+## Tabelas da etapa 3 (automações, API, webhooks, link de entrada)
+
+| Tabela | Uma linha por | Observação |
+|---|---|---|
+| `eventos` | evento de negócio | Só existe se alguma automação ou webhook quer o tipo; `cadeia` guarda a trava contra laço; `chave` evita repetir o "parado" |
+| `automacoes` | automação | Nasce com `ativo = false`; `condicoes` e `acoes` em `jsonb`, validados por `lib/automacoes/regras.ts` |
+| `automacao_execucoes` | automação e evento | Única por (automação, evento): no máximo uma execução; o motivo de barrar fica em `detalhe` |
+| `chaves_api` | chave | Só prefixo e sha256 do segredo |
+| `webhooks_saida` | webhook | Segredo de assinatura cifrado; desliga sozinho depois de 20 falhas seguidas |
+| `webhook_entregas` | webhook e evento | O corpo fica guardado: a reentrega manda o mesmo |
+| `links_entrada` | link | Token de 32 caracteres; etapa opcional com chave composta (funil, etapa) |
+
+`contatos.etiquetas` (lista, até 30) e o autor `automacao` em `mensagens` também entram na 0007. Limpeza automática:
+eventos com 30 dias (os de varredura, 400), entregas com 30, execuções com 90, tarefas da fila terminadas com 7.
+
 ## Migrações
 
 - Arquivo `NNNN_descricao.sql`, SQL puro, com um comentário no topo dizendo o porquê.

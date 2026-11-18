@@ -69,6 +69,10 @@ export default async function PaginaContato(props: PageProps<"/contatos/[id]">) 
                   Origem
                   <input name="origem" defaultValue={contato.origem ?? ""} />
                 </label>
+                <label>
+                  Etiquetas (separadas por vírgula)
+                  <input name="etiquetas" defaultValue={(contato.etiquetas ?? []).join(", ")} placeholder="vip, quente" />
+                </label>
               </div>
               <label>
                 Notas fixas

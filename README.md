@@ -1,19 +1,18 @@
 # OPEN-CRM
 
 CRM de código aberto, em português, para instalar no seu próprio servidor. Contatos, empresas, negócios em kanban,
-vários funis, campos personalizados, tarefas, importação de planilha e painel do funil, com os dados de cada empresa
-totalmente separados. Sem mensalidade, sem telemetria, licença MIT.
+vários funis, tarefas, WhatsApp com agente de IA, follow-up automático, automações, API e webhooks, com os dados de
+cada empresa totalmente separados. Sem mensalidade, sem telemetria, licença MIT.
 
 Criado por [viniciuscamp0s_](https://github.com/viniciuscamp0s).
 
-> **Estado:** versão 0.1 em construção. O núcleo de CRM, o WhatsApp (Evolution API), o agente SDR de IA e o follow-up
-> automático estão prontos e testados. Automações, API e webhooks estão sendo construídos e entram nas próximas versões.
+> **Estado:** versão 0.1. Tudo o que está listado abaixo está pronto e coberto por testes automáticos.
 
-## O que já faz
+## O que faz
 
 - **Espaços de trabalho isolados:** várias empresas na mesma instalação, cada uma vendo só os próprios dados
   (isolamento no banco, conferido por teste a cada mudança). Papéis dono, admin e membro; convite por link.
-- **Contatos e empresas** com linha do tempo, busca por nome (sem acento), telefone e e-mail.
+- **Contatos e empresas** com linha do tempo, etiquetas e busca por nome (sem acento), telefone e e-mail.
 - **Negócios** com valor em R$, responsável, previsão de fechamento, ganho ou perdido com motivo.
 - **Vários funis** com etapas editáveis (nome, cor, ordem, prazo em dias, probabilidade) e kanban com arrastar.
 - **Campos personalizados** (texto, número, moeda, data, seleção, sim/não, telefone, e-mail), obrigatórios por etapa.
@@ -22,15 +21,47 @@ Criado por [viniciuscamp0s_](https://github.com/viniciuscamp0s).
 - **Painel do funil:** abertos, valor, valor ponderado, conversão, ticket médio, parados e previstos.
 - **Sua marca:** nome, logo e cor configuráveis na tela, modo claro e escuro.
 - **WhatsApp** pela Evolution API (opcional): conecta por QR ou por código de pareamento (para quem só tem o celular),
-  caixa de entrada com envio pela equipe. Nunca responde grupo, lista de transmissão nem status. Veja `docs/canais.md`.
-- **Agente SDR de IA** (Anthropic ou OpenAI): responde com as suas instruções e a sua base de conhecimento (perguntas
-  frequentes e PDF), registra dados no CRM, passa para a equipe quando precisa e nunca envia preço ou link que não
-  está na base. Teto diário de tokens com o gasto na tela. Veja `docs/sdr.md`.
-- **Follow-up automático** com mensagens prontas, sem IA: textos e esperas editáveis, só de segunda a sexta das 08h às
-  18h e sábado das 09h às 12h, nunca domingo; para quando o contato responde; depois, nutrição semanal. Veja
-  `docs/follow-up.md`.
+  caixa de entrada com envio pela equipe. Nunca responde grupo, lista de transmissão nem status.
+- **Agente SDR de IA** (Anthropic ou OpenAI): responde com as suas instruções e a sua base de conhecimento, registra
+  dados no CRM, passa para a equipe quando precisa e nunca envia preço ou link que não está na base. Teto diário de
+  tokens com o gasto na tela.
+- **Follow-up automático** com mensagens prontas, sem IA, só em horário comercial (nunca domingo), e nutrição semanal.
+- **Automações:** "quando um negócio muda de etapa, se o valor passa de R$ 5.000, crie uma tarefa e avise o n8n".
+  Gatilhos (contato criado, etiqueta, mensagem recebida, etapa mudou, ganho, perdido, parado há N dias, lead
+  recebido), condições e ações (mover etapa, criar tarefa, atribuir, etiquetar, enviar WhatsApp, chamar webhook).
+  Nascem desligadas e têm trava contra laço.
+- **API v1** com chave por espaço, **webhooks de saída** assinados (com reentrega e bloqueio de endereço interno) e
+  **link de entrada de lead** para o formulário do seu site, n8n ou Zapier.
 
-## Instalação rápida (Docker)
+Detalhes de cada parte em `docs/` (comece por `docs/arquitetura.md`).
+
+## Requisitos
+
+Medição em andamento: o pico de memória do build e do app rodando com dados de exemplo será medido de verdade
+e publicado aqui (nada de estimativa). Por enquanto: Docker com Compose, ou Node 22+ e um Postgres 17.
+
+## Instalação (cerca de 20 minutos)
+
+### Com uma IA (Claude Code ou Codex)
+
+Clone o repositório, abra o Claude Code (ou o Codex) dentro da pasta e cole:
+
+```text
+Instale o OPEN-CRM neste computador seguindo a skill "instalar" (.claude/skills/instalar/SKILL.md;
+no Codex, .agents/skills/instalar/SKILL.md). Regras:
+1. Confira os requisitos do README antes de começar e me diga se esta máquina atende.
+2. Gere os segredos do .env sozinho, com valores aleatórios, e nunca me mostre nenhum deles.
+3. Suba com Docker (docker compose up -d --build). Sem Docker, use Node 22 e um Postgres 17.
+4. Confira GET /api/health e /api/health/deep e corrija o que estiver errado usando docs/erros.md.
+5. Me entregue o endereço de /primeiro-acesso e a chave do primeiro acesso que aparece no log.
+6. No fim, me diga em português simples o que foi instalado, onde está o .env e como fazer backup.
+Pergunte só o que for decisão minha (domínio, se quero WhatsApp); o resto resolva sozinho.
+```
+
+Depois, para adaptar ao seu negócio, peça: *"personalize o CRM para o meu negócio usando a skill personalizar"*. Há
+skills prontas também para criar funil e campos, ligar o WhatsApp e escrever o prompt do agente SDR.
+
+### Na mão, com Docker
 
 ```bash
 git clone https://github.com/viniciuscamp0s/open-crm.git
@@ -41,16 +72,7 @@ docker compose logs app   # mostra a chave do primeiro acesso
 ```
 
 Abra `http://localhost:3000/primeiro-acesso`, cole a chave e crie a sua conta. Guia completo, Postgres de fora
-(Supabase, Neon), cron e backup: `docs/deploy.md`.
-
-### Instalar com uma IA
-
-Cole no Claude Code ou no Codex, dentro da pasta do projeto:
-
-```text
-Instale o OPEN-CRM seguindo a skill "instalar" (.claude/skills/instalar/SKILL.md). Gere os segredos sem me mostrar,
-suba com Docker, confira o /api/health e me entregue o link do primeiro acesso com a chave.
-```
+(Supabase, Neon), cron, WhatsApp e backup: `docs/deploy.md`.
 
 ## Desenvolvimento
 
@@ -60,7 +82,8 @@ npm run dev               # sobe com PGlite (Postgres embutido), sem instalar ba
 npm run verificar         # tipos, lint, testes e build: o mesmo que o CI roda
 ```
 
-Para IAs e para quem vai mexer no código: comece por `AGENTS.md`.
+Para IAs e para quem vai mexer no código: comece por `AGENTS.md`. O que for só seu (tabelas, ajustes) mora em
+`custom/`, que nenhuma atualização sobrescreve.
 
 ## Erros comuns
 
@@ -69,6 +92,9 @@ Para IAs e para quem vai mexer no código: comece por `AGENTS.md`.
 | O app não sobe e o log diz `ambiente_invalido` | A linha seguinte diz a variável e como corrigir |
 | Não acho a chave do primeiro acesso | `docker compose logs app`; ela aparece enquanto ninguém criou a conta |
 | `muitas_tentativas` ao entrar | Espere 15 min; atrás de proxy reverso, configure `OPEN_CRM_PROXIES` |
+| O build morre sem mensagem ou com "heap out of memory" | Pouca memória: veja os requisitos acima e use swap |
+| Webhook recusado com `url_webhook_invalida` | Use https público; para n8n na mesma rede, `OPEN_CRM_WEBHOOK_REDE_INTERNA=1` |
+| Automação não rodou | Ela nasce desligada; o histórico com o motivo fica em Configurações > Automações |
 
 Tabela completa de mensagens, causas e soluções: `docs/erros.md`.
 

@@ -43,6 +43,10 @@ erro, procure pelo `X-Request-Id` da resposta.
 | `mensagem_vazia` | Escreva a mensagem | Envio sem texto | Escrever o texto |
 | `pdf_invalido` | Não conseguimos ler o PDF | PDF sem texto (digitalizado), protegido ou acima de 5 MB | Exportar o PDF com texto, ou colar o conteúdo como pergunta frequente |
 | `passos_invalidos` | Confira os passos | Espera fora de 5 min a 30 dias, texto acima de 1.000 caracteres ou mais de 12 passos | Corrigir a linha indicada |
+| `automacao_invalida` | A automação aponta para algo que não existe | Etapa, pessoa ou webhook de outro espaço, apagado ou nunca escolhido | Abrir a automação, escolher de novo e salvar |
+| `muitas_requisicoes` (HTTP 429) | Muitas requisições | Mais de 120 pedidos por minuto na mesma chave da API, ou mais de 20 leads por minuto do mesmo visitante no link de entrada | Esperar um minuto; na integração, espaçar os pedidos |
+| `url_webhook_invalida` | Use um endereço https público | Endereço http, local (localhost, 10.x, 192.168.x, 169.254.x), com usuário e senha, ou inválido | Usar https público; para n8n na mesma rede, `OPEN_CRM_WEBHOOK_REDE_INTERNA=1` |
+| `lead_sem_contato` | Mande telefone ou e-mail | O link de entrada recebeu lead sem telefone nem e-mail válido | Conferir os nomes dos campos do formulário (`docs/api.md`) |
 | `falha_interna` | Algo deu errado do nosso lado | Erro inesperado | Procurar o `requestId` no log; a pilha completa está lá |
 
 ## Mensagens do log
@@ -60,6 +64,14 @@ erro, procure pelo `X-Request-Id` da resposta.
 | `migracao_custom_fora_da_faixa: <arquivo>` | Migração em `custom/migrations` fora de 9000 a 9999 | Renomear para 9000+ |
 | `migracao_oficial_na_faixa_custom: <arquivo>` | Migração oficial com número 9000+ | Usar número abaixo de 9000 |
 | `migracao_numero_repetido` | Dois arquivos com o mesmo número | Renumerar o mais novo |
+| `laco_bloqueado` (escopo `automacoes`) | A trava contra laço barrou uma automação: ela já estava na cadeia do evento, a cadeia passou de 3 automações, ou rodou 5 vezes no mesmo negócio em 1 h | Rever as automações que se disparam umas às outras; o motivo aparece em Configurações > Automações |
+| `automacao_invalida` (escopo `automacoes`) | Condição ou ação gravada em formato que não vale mais | Abrir a automação e salvar de novo |
+| `acao_falhou` (escopo `automacoes`) | Erro inesperado numa ação; a pilha vem junto | Ler a pilha; as outras ações da mesma automação seguem |
+| `tarefa_reagendada` com `webhook_falhou: http_500` | O endereço do webhook respondeu erro ou ficou fora | O CRM tenta de novo sozinho (1, 5, 15, 30, 60 min, depois de 2 em 2 h, 8 vezes) |
+| `webhook_falhou: endereco_bloqueado` | O nome do webhook resolveu para um IP interno na hora de conectar (anti-SSRF) | Usar endereço público, ou `OPEN_CRM_WEBHOOK_REDE_INTERNA=1` se o destino é seu, na mesma rede |
+| `webhook_desligado` (escopo `webhooks`) | 20 entregas seguidas perdidas | Consertar o destino e ligar de novo em Integrações; "Reenviar" manda as que falharam |
+| `whatsapp_automacao_sem_destino` | Automação mandou WhatsApp a contato sem telefone ou que pediu para sair | Nada a fazer: o CRM não escreve para quem saiu |
+| `lead_falhou` (escopo `entrada`) | Erro inesperado ao gravar lead do link de entrada | Ler a pilha no log com o `requestId` |
 | `migracao_nome_invalido` | Nome fora do padrão `NNNN_descricao.sql` | Renomear |
 | `consulta_lenta` | Consulta passou de 300 ms (campo `duracaoMs` e `sql`) | Índice que falta ou volume grande; o SQL vem sem os valores |
 | `consulta_falhou` | Erro do banco numa consulta | Ver `erro.codigo` (código do Postgres) e `erro.pilha` |

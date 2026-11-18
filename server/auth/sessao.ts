@@ -28,7 +28,7 @@ export async function exigirUsuario(): Promise<Usuario> {
 
 export type Sessao = {
   usuario: Usuario;
-  ctx: Ctx;
+  ctx: Ctx & { userId: string };
   espacos: EspacoDoUsuario[];
   espaco: EspacoDoUsuario;
   donoDaInstalacao: boolean;

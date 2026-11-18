@@ -66,7 +66,7 @@ export async function Atividades({
             </label>
             <label>
               Responsável
-              <select name="responsavelId" defaultValue={ctx.userId}>
+              <select name="responsavelId" defaultValue={ctx.userId ?? ""}>
                 <option value="">—</option>
                 {membros.map((m) => (
                   <option key={m.user_id} value={m.user_id}>

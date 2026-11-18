@@ -38,6 +38,11 @@ Preencha `EVOLUTION_API_KEY`, `EVOLUTION_URL=http://evolution:8080` e `OPEN_CRM_
 `docker compose --profile whatsapp up -d --build`. Sem essas variáveis, o CRM funciona normalmente, sem WhatsApp. Passo a
 passo e erros comuns em `docs/canais.md`.
 
+## Webhooks para a rede interna
+
+Por segurança, o webhook de saída só chama endereço `https` público. Se o destino é seu e roda na mesma máquina ou
+rede (n8n no mesmo docker-compose, por exemplo), ligue `OPEN_CRM_WEBHOOK_REDE_INTERNA=1`. Detalhes em `docs/api.md`.
+
 ## Tarefas agendadas
 
 Por padrão, o relógio interno roda a fila a cada 30 segundos. Com várias instâncias, todas podem rodar: a reserva no

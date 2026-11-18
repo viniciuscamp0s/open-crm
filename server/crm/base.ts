@@ -9,7 +9,8 @@ import { log } from "@/server/log";
 // Moldura de toda função de CRM: confere o papel, abre comEspaco, desfaz a transação quando o resultado é
 // falha e converte erro inesperado em código estável (o detalhe vai só para o log).
 
-export type Ctx = { workspaceId: string; userId: string; papel: PapelNoEspaco; requestId?: string };
+// userId nulo: quem age é a automação, a API ou o link de entrada (sem pessoa por trás).
+export type Ctx = { workspaceId: string; userId: string | null; papel: PapelNoEspaco; requestId?: string };
 
 class FalhaControlada extends Error {
   constructor(readonly resultado: Resultado<never>) {

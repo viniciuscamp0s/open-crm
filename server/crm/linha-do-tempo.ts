@@ -1,9 +1,11 @@
 import "server-only";
 import type { Trx } from "@/server/db/contexto";
 import type { EventoLinha } from "@/server/db/tipos";
+import { emitirDaLinhaDoTempo } from "@/server/eventos/emitir";
 
 // Linha do tempo: todo evento que importa para a história de um contato, empresa ou negócio.
-// Tipos fixos; a tela traduz cada um (app/_componentes/LinhaDoTempo.tsx).
+// Tipos fixos; a tela traduz cada um (app/_componentes/LinhaDoTempo.tsx). O tipo que tem evento público
+// (lib/automacoes/eventos.ts) também dispara automações e webhooks, na mesma transação.
 
 export const TIPOS_DE_EVENTO = [
   "nota",
@@ -22,6 +24,9 @@ export const TIPOS_DE_EVENTO = [
   "passou_para_humano",
   "humano_assumiu",
   "devolvida_ao_sdr",
+  "etiqueta_adicionada",
+  "lead_recebido",
+  "automacao",
 ] as const;
 export type TipoEvento = (typeof TIPOS_DE_EVENTO)[number];
 
@@ -53,6 +58,7 @@ export async function registrarEvento(
       dados: JSON.stringify(e.dados ?? {}),
     })
     .execute();
+  await emitirDaLinhaDoTempo(trx, workspaceId, e.tipo, e);
 }
 
 export type EventoComAutor = EventoLinha & { autor_nome: string | null };

@@ -18,6 +18,9 @@ const DESCRICAO: Record<string, (texto: string | null) => string> = {
   passou_para_humano: (t) => t ?? "SDR passou a conversa para a equipe",
   humano_assumiu: () => "Atendimento humano assumiu a conversa",
   devolvida_ao_sdr: () => "Conversa devolvida ao SDR",
+  etiqueta_adicionada: (t) => `Etiqueta adicionada: ${t ?? ""}`,
+  lead_recebido: (t) => `Lead recebido pelo link de entrada${t ? ` (${t})` : ""}`,
+  automacao: (t) => `Automação: ${t ?? ""}`,
 };
 
 export function LinhaDoTempo({ eventos, fuso }: { eventos: EventoComAutor[]; fuso: string }) {

@@ -8,8 +8,8 @@ As decisões e o porquê de cada uma estão em `docs/desenho-v1.md`. Aqui fica o
 |---|---|
 | `app/` | Telas e rotas do Next.js 16 (App Router). `app/(app)/` são as telas internas; `app/(entrada)/` login e primeiro acesso; `app/api/` rotas de máquina |
 | `app/_componentes/` | Componentes de tela reaproveitados (formulário, linha do tempo, campos personalizados) |
-| `lib/` | Regra pura: telefone, dinheiro, CSV, campos, kanban, agenda, painel, papéis, erros; `lib/whatsapp/` (leitura do evento), `lib/sdr/` (montagem, conferência, gasto), `lib/follow-up/` (janela, cadência, textos) |
-| `server/` | Tudo que faz I/O. `server/crm/` (dados de negócio), `server/auth/` (login, convites), `server/db/` (conexão, migração, isolamento), `server/fila/` (tarefas agendadas), `server/whatsapp/` (Evolution, entrada, envio, caixa), `server/sdr/` (motor e provedores de IA), `server/follow-up/` (motor e configuração) |
+| `lib/` | Regra pura: telefone, dinheiro, CSV, campos, kanban, agenda, painel, papéis, erros; `lib/whatsapp/` (leitura do evento), `lib/sdr/` (montagem, conferência, gasto), `lib/follow-up/` (janela, cadência, textos), `lib/automacoes/` (eventos, condições, trava contra laço, etiquetas), `lib/webhooks/` (anti-SSRF), `lib/api/` (formato da chave), `lib/entrada.ts` (lead do link) |
+| `server/` | Tudo que faz I/O. `server/crm/` (dados de negócio), `server/auth/` (login, convites), `server/db/` (conexão, migração, isolamento), `server/fila/` (tarefas agendadas), `server/whatsapp/` (Evolution, entrada, envio, caixa), `server/sdr/` (motor e provedores de IA), `server/follow-up/` (motor e configuração), `server/eventos/` (emissão, retrato e distribuição de eventos), `server/automacoes/` (execução, ações, varredura), `server/webhooks/` (entrega assinada, anti-SSRF), `server/api/` (API v1), `server/entrada/` (link de entrada), `server/http/` (corpo com teto, limite por minuto) |
 | `db/migrations/` | SQL oficial, em ordem |
 | `custom/` | O que é de quem instala (migrações 9000+ e o que mais quiser) |
 | `tests/unidade/` | Testes da regra pura e da documentação |
@@ -33,7 +33,16 @@ As decisões e o porquê de cada uma estão em `docs/desenho-v1.md`. Aqui fica o
 3. O relógio da fila roda `server/sdr/motor.ts`, que chama a IA, confere e envia por `server/whatsapp/envio.ts`.
 4. A resposta enviada recomeça o follow-up; `followup.toque` (`server/follow-up/motor.ts`) envia os passos no horário.
 
-Os tipos de tarefa da fila são registrados num lugar só: `server/tarefas-agendadas.ts`.
+## Caminho de um evento (automações e webhooks)
+
+1. A mudança chama `registrarEvento` (linha do tempo), que emite o evento público na mesma transação
+   (`server/eventos/emitir.ts`), só se alguma automação ou webhook quer o tipo.
+2. `evento.distribuir` cria uma tarefa por automação e uma entrega por webhook (`server/eventos/distribuir.ts`).
+3. `automacao.executar` confere condições e a trava contra laço e roda as ações; `webhook.entregar` manda o corpo
+   assinado e tenta de novo se falhar. Detalhes em `docs/automacoes.md` e `docs/api.md`.
+
+Os tipos de tarefa da fila são registrados num lugar só: `server/tarefas-agendadas.ts`. A varredura de hora em hora
+(negócio parado e limpeza) é agendada por `agendarRecorrentes`, chamada pelo relógio e pelo cron externo.
 
 ## Como acrescentar uma função
 

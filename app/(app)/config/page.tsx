@@ -50,6 +50,12 @@ export default async function PaginaConfig() {
             <Link className="botao secundario" href="/config/follow-up">
               Follow-up
             </Link>
+            <Link className="botao secundario" href="/config/automacoes">
+              Automações
+            </Link>
+            <Link className="botao secundario" href="/config/integracoes">
+              Integrações
+            </Link>
           </div>
         )}
       </div>

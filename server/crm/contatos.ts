@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { etiquetasNovas, lerEtiquetas } from "@/lib/automacoes/etiquetas";
 import { falha, ok, type Resultado } from "@/lib/resultado";
 import { escaparLike, normalizarBusca } from "@/lib/texto";
 import type { Trx } from "@/server/db/contexto";
@@ -25,7 +26,29 @@ const dadosContato = z.object({
   empresaId: uuidOpcional,
   origem: textoOpcional(100),
   notas: textoOpcional(5000),
+  // Ausente = não mexe nas etiquetas; texto ("a, b") ou lista. Cada etiqueta nova vira contato.etiquetado.
+  etiquetas: z
+    .union([z.string().max(2000), z.array(z.string().max(100)).max(50), z.null()])
+    .optional()
+    .transform((v) => (v === undefined ? undefined : lerEtiquetas(v))),
 });
+
+async function registrarEtiquetasNovas(
+  trx: Trx,
+  ctx: Ctx,
+  contatoId: string,
+  antigas: string[],
+  novas: string[] | undefined,
+): Promise<void> {
+  for (const etiqueta of etiquetasNovas(antigas, novas ?? antigas)) {
+    await registrarEvento(trx, ctx.workspaceId, ctx.userId, {
+      tipo: "etiqueta_adicionada",
+      contatoId,
+      texto: etiqueta,
+      dados: { etiqueta },
+    });
+  }
+}
 
 export function salvarContato(ctx: Ctx, entrada: unknown): Promise<Resultado<{ id: string }>> {
   return rodar(ctx, "trabalhar", "contatos.salvar", async (trx) => {
@@ -49,15 +72,25 @@ export function salvarContato(ctx: Ctx, entrada: unknown): Promise<Resultado<{ i
       empresa_id: d.empresaId,
       origem: d.origem,
       notas: d.notas,
+      ...(d.etiquetas !== undefined ? { etiquetas: d.etiquetas } : {}),
     };
     if (d.id) {
-      const r = await trx
+      const antes = await trx
+        .selectFrom("contatos")
+        .select("etiquetas")
+        .where("workspace_id", "=", ctx.workspaceId)
+        .where("id", "=", d.id)
+        .forUpdate()
+        .executeTakeFirst();
+      if (!antes) return falha("nao_encontrado");
+      await trx
         .updateTable("contatos")
         .set(valores)
         .where("workspace_id", "=", ctx.workspaceId)
         .where("id", "=", d.id)
-        .executeTakeFirst();
-      return Number(r.numUpdatedRows) === 1 ? ok({ id: d.id }) : falha("nao_encontrado");
+        .execute();
+      await registrarEtiquetasNovas(trx, ctx, d.id, antes.etiquetas, d.etiquetas);
+      return ok({ id: d.id });
     }
     const novo = await trx
       .insertInto("contatos")
@@ -69,6 +102,7 @@ export function salvarContato(ctx: Ctx, entrada: unknown): Promise<Resultado<{ i
       contatoId: novo.id,
       empresaId: d.empresaId,
     });
+    await registrarEtiquetasNovas(trx, ctx, novo.id, [], d.etiquetas);
     return ok({ id: novo.id });
   });
 }

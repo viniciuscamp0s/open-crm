@@ -83,6 +83,7 @@ export interface TabelaContatos {
   notas: string | null;
   campos: Json<ValoresCampos>;
   chave_externa: string | null;
+  etiquetas: ColumnType<string[], string[] | undefined, string[]>;
   criado_por: string | null;
   criado_em: Criado;
   atualizado_em: Atualizado;
@@ -197,7 +198,7 @@ export interface TabelaFila {
 }
 
 export type EstadoCanal = "desconectado" | "conectando" | "conectado";
-export type AutorMensagem = "contato" | "sdr" | "humano" | "follow_up" | "nutricao";
+export type AutorMensagem = "contato" | "sdr" | "humano" | "follow_up" | "nutricao" | "automacao";
 export type TipoMensagem = "texto" | "imagem" | "audio" | "video" | "documento" | "figurinha" | "outro";
 export type StatusMensagem = "recebida" | "pendente" | "enviada" | "falhou";
 export type ModoTeste = "teste" | "real";
@@ -303,6 +304,104 @@ export interface TabelaFollowUps {
   atualizado_em: Atualizado;
 }
 
+export type StatusExecucao = "rodando" | "ok" | "parcial" | "ignorada" | "bloqueada" | "falhou";
+export type StatusEntrega = "pendente" | "entregue" | "falhou";
+
+export interface TabelaEventos {
+  id: Generated<string>;
+  workspace_id: string;
+  tipo: string;
+  contato_id: string | null;
+  negocio_id: string | null;
+  dados: Json<Record<string, unknown>>;
+  cadeia: ColumnType<string[], string[] | undefined, string[]>;
+  chave: string | null;
+  criado_em: Criado;
+}
+
+export interface TabelaAutomacoes {
+  id: Generated<string>;
+  workspace_id: string;
+  nome: string;
+  ativo: Booleano;
+  gatilho: string;
+  dias_parado: number | null;
+  condicoes: Json<unknown[]>;
+  acoes: Json<unknown[]>;
+  execucoes: Inteiro;
+  ultima_execucao_em: Date | string | null;
+  criado_por: string | null;
+  criado_em: Criado;
+  atualizado_em: Atualizado;
+}
+
+export interface TabelaAutomacaoExecucoes {
+  id: Generated<string>;
+  workspace_id: string;
+  automacao_id: string;
+  evento_id: string;
+  alvo_id: string | null;
+  status: StatusExecucao;
+  detalhe: string | null;
+  criado_em: Criado;
+}
+
+export interface TabelaChavesApi {
+  id: Generated<string>;
+  workspace_id: string;
+  nome: string;
+  prefixo: string;
+  segredo_hash: string;
+  criado_por: string | null;
+  criado_em: Criado;
+  ultimo_uso_em: Date | string | null;
+  revogada_em: Date | string | null;
+}
+
+export interface TabelaWebhooksSaida {
+  id: Generated<string>;
+  workspace_id: string;
+  nome: string;
+  url: string;
+  eventos: ColumnType<string[], string[] | undefined, string[]>;
+  segredo_cifrado: string;
+  ativo: Booleano;
+  falhas_seguidas: Inteiro;
+  desativado_motivo: string | null;
+  criado_em: Criado;
+  atualizado_em: Atualizado;
+}
+
+export interface TabelaWebhookEntregas {
+  id: Generated<string>;
+  workspace_id: string;
+  webhook_id: string;
+  evento_id: string;
+  evento_tipo: string;
+  corpo: Json<Record<string, unknown>>;
+  status: ColumnType<StatusEntrega, StatusEntrega | undefined, StatusEntrega>;
+  tentativas: Inteiro;
+  ultimo_http: number | null;
+  ultimo_erro: string | null;
+  criado_em: Criado;
+  entregue_em: Date | string | null;
+}
+
+export interface TabelaLinksEntrada {
+  id: Generated<string>;
+  workspace_id: string;
+  nome: string;
+  token: string;
+  origem: string | null;
+  funil_id: string | null;
+  etapa_id: string | null;
+  url_obrigado: string | null;
+  ativo: Booleano;
+  recebidos: Inteiro;
+  ultimo_em: Date | string | null;
+  criado_em: Criado;
+}
+
 export interface Database {
   user: TabelaUsuario;
   workspaces: TabelaWorkspaces;
@@ -327,6 +426,13 @@ export interface Database {
   sdr_gasto: TabelaSdrGasto;
   follow_up_config: TabelaFollowUpConfig;
   follow_ups: TabelaFollowUps;
+  eventos: TabelaEventos;
+  automacoes: TabelaAutomacoes;
+  automacao_execucoes: TabelaAutomacaoExecucoes;
+  chaves_api: TabelaChavesApi;
+  webhooks_saida: TabelaWebhooksSaida;
+  webhook_entregas: TabelaWebhookEntregas;
+  links_entrada: TabelaLinksEntrada;
 }
 
 export type Contato = Selectable<TabelaContatos>;
@@ -341,3 +447,7 @@ export type Conversa = Selectable<TabelaConversas>;
 export type Mensagem = Selectable<TabelaMensagens>;
 export type NovoNegocio = Insertable<TabelaNegocios>;
 export type MudancaNegocio = Updateable<TabelaNegocios>;
+export type Automacao = Selectable<TabelaAutomacoes>;
+export type WebhookSaida = Selectable<TabelaWebhooksSaida>;
+export type WebhookEntrega = Selectable<TabelaWebhookEntregas>;
+export type LinkEntrada = Selectable<TabelaLinksEntrada>;

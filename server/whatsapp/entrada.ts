@@ -5,6 +5,7 @@ import { normalizarBusca } from "@/lib/texto";
 import type { MensagemRecebida } from "@/lib/whatsapp/evento";
 import { registrarEvento } from "@/server/crm/linha-do-tempo";
 import { comEspaco, type Trx } from "@/server/db/contexto";
+import { emitirEvento } from "@/server/eventos/emitir";
 import { enfileirar } from "@/server/fila/fila";
 import { pararFollowUp, reiniciarFollowUp } from "@/server/follow-up/estado";
 
@@ -87,6 +88,7 @@ async function acharOuCriarConversa(
       .returning("id")
       .executeTakeFirstOrThrow();
     contatoId = criado.id;
+    await registrarEvento(trx, workspaceId, null, { tipo: "contato_criado", contatoId, dados: { origem: "whatsapp" } });
   }
   const nova = await trx
     .insertInto("conversas")
@@ -226,6 +228,12 @@ export function registrarMensagem(
 
     // O contato respondeu: o follow-up para (e recomeça quando a nossa próxima mensagem sair).
     await pararFollowUp(trx, workspaceId, conversa.id, saiuAgora ? "pediu_sair" : "respondeu");
+    // Automações e webhooks de "mensagem recebida" (docs/automacoes.md).
+    await emitirEvento(trx, workspaceId, {
+      tipo: "mensagem.recebida",
+      contatoId: conversa.contatoId,
+      dados: { texto: m.texto, tipo: m.tipo, conversaId: conversa.id, mensagemId: inserida.id },
+    });
     if (conversa.saiu && !retomou) return { gravada: true, conversaId: conversa.id, motivo: "saiu" };
     if (saiuAgora) {
       await registrarEvento(trx, workspaceId, null, {

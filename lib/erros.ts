@@ -38,6 +38,10 @@ export const MENSAGENS = {
   mensagem_vazia: "Escreva a mensagem antes de enviar.",
   pdf_invalido: "Não conseguimos ler o texto deste PDF. Use um PDF com texto (não digitalizado) de até 5 MB.",
   passos_invalidos: "Confira os passos: cada espera vai de 5 minutos a 30 dias e cada texto tem até 1.000 caracteres.",
+  automacao_invalida: "A automação aponta para uma etapa, pessoa ou webhook que não existe neste espaço.",
+  muitas_requisicoes: "Muitas requisições em pouco tempo. Espere um minuto e tente de novo.",
+  url_webhook_invalida: "Use um endereço https público. Endereço interno só com OPEN_CRM_WEBHOOK_REDE_INTERNA=1.",
+  lead_sem_contato: "Mande pelo menos um telefone ou um e-mail válido.",
   falha_interna: "Algo deu errado do nosso lado. Tente de novo; se repetir, veja o log do servidor.",
 } as const;
 

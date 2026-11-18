@@ -19,6 +19,11 @@ mesmo commit.
 | Conversa, mensagem | `conversas`, `mensagens` | A caixa de entrada: uma conversa por contato |
 | Agente SDR | `sdr_config`, `sdr_base`, `sdr_gasto` | IA que responde no WhatsApp, a base de conhecimento e o gasto do dia |
 | Follow-up | `follow_up_config`, `follow_ups` | Mensagens prontas por tempo e a posição de cada conversa nelas |
+| Automação | `automacoes`, `automacao_execucoes` | "Quando isto, se aquilo, faça aquilo", e o histórico de cada vez que rodou |
+| Evento | `eventos` | O que aconteceu no CRM e dispara automação e webhook |
+| Chave da API | `chaves_api` | Acesso de outro sistema a um espaço |
+| Webhook de saída | `webhooks_saida`, `webhook_entregas` | Endereço avisado quando algo acontece, e cada aviso |
+| Link de entrada | `links_entrada` | Endereço que recebe lead de formulário, n8n ou Zapier |
 
 ## Camadas
 
@@ -98,6 +103,28 @@ e ao teclado.
 - **Atendimento humano** (`conversas.humano_desde`): assumir pela tela, pelo celular (com o SDR ligado) ou pela
   ferramenta do SDR cala o SDR e o follow-up até alguém devolver a conversa.
 
-## Fora da etapa 2
+## Automações, API, webhooks e link de entrada (etapa 3)
 
-Automações por evento, API v1, webhooks de saída e o link de entrada de lead entram na etapa 3, sobre esta fundação.
+- **Eventos pela linha do tempo**: todo tipo da linha do tempo com evento público vira evento na mesma transação
+  (`server/eventos/emitir.ts`), e só é gravado quando alguém (automação ligada ou webhook ativo) quer o tipo. Um ponto
+  só de emissão: tela, API, link de entrada, WhatsApp e automação disparam igual.
+- **Caixa de saída na fila**: `eventos` + `evento.distribuir`; uma tarefa por automação e uma entrega por webhook,
+  cada uma com chave única, então a falha de uma não repete as outras.
+- **Automação no máximo uma vez por evento**: a execução grava a linha antes de agir; repetição depois de queda não
+  refaz. Ação que manda WhatsApp é tarefa de uma tentativa, na janela comercial.
+- **Trava contra laço em três barreiras** (cadeia, profundidade 3, 5 por hora no mesmo alvo). A cadeia viaja por
+  `AsyncLocalStorage`, sem mudar a assinatura das funções do CRM.
+- **Quem age sem pessoa**: automação, API e link de entrada usam `Ctx` com `userId` nulo; a chave da API tem poder
+  de membro. As escritas passam pelas mesmas funções da tela.
+- **API v1** com chave por espaço (prefixo + sha256, tempo constante), `{ data }` ou `{ error: { code } }` e HTTP
+  fixo por código (`server/api/http.ts`). Limite por chave em memória.
+- **Webhook de saída** assinado (HMAC-SHA256 com timestamp), corpo guardado, reentrega pela fila (8 tentativas),
+  desliga depois de 20 falhas seguidas, e anti-SSRF que confere o IP na hora de conectar (vence DNS rebinding).
+- **Link de entrada** com token como endereço, CORS aberto, campos com nomes variados, campo-armadilha contra robô e
+  limite por visitante.
+- Detalhes em `docs/automacoes.md` e `docs/api.md`.
+
+## Fora da v1
+
+E-mail, MCP do CRM inteiro, WhatsApp oficial da Meta (a interface de canal já está pronta para ele), 2FA,
+notificações, propostas em PDF e tradução.

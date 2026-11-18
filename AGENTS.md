@@ -20,6 +20,8 @@ não existe zona proibida. O que existe são regras que mantêm o sistema seguro
 | WhatsApp | `docs/canais.md` | Só `server/whatsapp/evolution.ts` fala com a Evolution; grupo e lista nunca |
 | Agente SDR | `docs/sdr.md` | Chamada à IA nunca dentro de transação; preço e link só da base |
 | Follow-up | `docs/follow-up.md` | Nada automático sai fora da janela, nem no domingo |
+| Automações por evento | `docs/automacoes.md` | Evento sai na transação de quem muda o dado; ação nova respeita a trava contra laço |
+| API, webhooks, link de entrada | `docs/api.md` | Nome de evento publicado não muda; webhook só por `server/webhooks/rede.ts` (anti-SSRF) |
 
 Skills prontas (mesmo conteúdo em `.claude/skills/` e `.agents/skills/`): `instalar`, `personalizar`,
 `criar-campo-e-funil`, `ligar-whatsapp`, `prompt-do-sdr`.
@@ -44,6 +46,8 @@ Skills prontas (mesmo conteúdo em `.claude/skills/` e `.agents/skills/`): `inst
    `tests/unidade/documentacao.test.ts` reprova caminho citado que não existe, código de erro sem documentação e
    variável de ambiente fora da lista.
 9. **Sem telemetria.** Nenhuma chamada para fora que quem instala não configurou.
+10. **Requisição para endereço cadastrado por usuário só por `server/webhooks/rede.ts`** (confere o IP na conexão).
+    Chamada para fora nunca dentro de transação.
 
 ## Comandos
 
@@ -74,6 +78,9 @@ Os mesmos portões rodam no CI (`.github/workflows/ci.yml`) e no gancho local `.
 | WhatsApp, caixa de entrada | `server/whatsapp/` e `lib/whatsapp/evento.ts` |
 | SDR (IA) | `server/sdr/` e `lib/sdr/` |
 | Follow-up | `server/follow-up/` e `lib/follow-up/` |
+| Automações | `lib/automacoes/` e `server/automacoes/` (eventos em `server/eventos/`) |
+| API v1 | `app/api/v1/` e `server/api/` |
+| Webhook de saída, link de entrada | `server/webhooks/` e `server/entrada/` |
 | Subida do servidor | `server/boot.ts` |
 
 <!-- BEGIN:nextjs-agent-rules -->

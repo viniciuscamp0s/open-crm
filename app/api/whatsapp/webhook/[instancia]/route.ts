@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { estadoDaConexao, lerMensagem, mensagensDoEvento, nomeDoEvento } from "@/lib/whatsapp/evento";
 import { sistema } from "@/server/db/contexto";
+import { lerCorpo } from "@/server/http/corpo";
 import { log } from "@/server/log";
 import { CABECALHO_WEBHOOK } from "@/server/whatsapp/evolution";
 import { registrarMensagem } from "@/server/whatsapp/entrada";
@@ -21,25 +22,6 @@ function mesmoSegredo(recebido: string, hashGuardado: string): boolean {
   const a = createHash("sha256").update(recebido).digest();
   const b = Buffer.from(hashGuardado, "hex");
   return b.length === a.length && timingSafeEqual(a, b) && recebido.length > 0;
-}
-
-async function lerCorpo(request: Request): Promise<string | null> {
-  if (Number(request.headers.get("content-length")) > TETO_CORPO) return null;
-  const leitor = request.body?.getReader();
-  if (!leitor) return "";
-  const partes: Uint8Array[] = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await leitor.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > TETO_CORPO) {
-      await leitor.cancel();
-      return null;
-    }
-    partes.push(value);
-  }
-  return Buffer.concat(partes).toString("utf8");
 }
 
 export async function POST(
@@ -63,7 +45,7 @@ export async function POST(
     return resposta(401, "nao_autenticado");
   }
 
-  const bruto = await lerCorpo(request);
+  const bruto = await lerCorpo(request, TETO_CORPO);
   if (bruto === null) return resposta(413, "arquivo_grande");
   let corpo: { event?: unknown; data?: unknown };
   try {
