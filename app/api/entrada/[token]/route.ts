@@ -47,7 +47,6 @@ async function lerCampos(request: Request, bruto: string): Promise<Record<string
   return null;
 }
 
-const TETO_GLOBAL_POR_MINUTO = 1_000;
 
 export async function POST(request: Request, { params }: { params: Promise<{ token: string }> }): Promise<NextResponse> {
   const requestId = request.headers.get("x-request-id");
@@ -63,8 +62,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   const visitante = ipDoVisitante(request.headers.get("x-forwarded-for"), confiaveis) ?? "?";
   // Token fora do formato nem entra no limitador (senão cada token inventado vira uma chave nova na memória).
   if (!/^[A-Za-z0-9_-]{32}$/.test(token)) return erro("nao_encontrado");
-  // Teto global da rota: limita quantas chaves novas (token e visitante) entram no limitador por minuto.
-  if (!dentroDoLimite("entrada:global", TETO_GLOBAL_POR_MINUTO)) return erro("muitas_requisicoes");
   // O teto por visitante vem antes: quem estoura o dele não consome o teto do link.
   if (!dentroDoLimite(`entrada:${token}:${visitante}`, 20) || !dentroDoLimite(`entrada:${token}`, 300))
     return erro("muitas_requisicoes");
