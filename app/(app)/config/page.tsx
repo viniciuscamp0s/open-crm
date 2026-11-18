@@ -41,6 +41,15 @@ export default async function PaginaConfig() {
             <Link className="botao secundario" href="/config/campos">
               Campos personalizados
             </Link>
+            <Link className="botao secundario" href="/config/whatsapp">
+              WhatsApp
+            </Link>
+            <Link className="botao secundario" href="/config/sdr">
+              Agente SDR
+            </Link>
+            <Link className="botao secundario" href="/config/follow-up">
+              Follow-up
+            </Link>
           </div>
         )}
       </div>

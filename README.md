@@ -6,8 +6,8 @@ totalmente separados. Sem mensalidade, sem telemetria, licença MIT.
 
 Criado por [viniciuscamp0s_](https://github.com/viniciuscamp0s).
 
-> **Estado:** versão 0.1 em construção. O núcleo de CRM está pronto e testado. WhatsApp (Evolution API), agente SDR
-> de IA, follow-up automático, automações, API e webhooks estão sendo construídos e entram nas próximas versões.
+> **Estado:** versão 0.1 em construção. O núcleo de CRM, o WhatsApp (Evolution API), o agente SDR de IA e o follow-up
+> automático estão prontos e testados. Automações, API e webhooks estão sendo construídos e entram nas próximas versões.
 
 ## O que já faz
 
@@ -21,6 +21,14 @@ Criado por [viniciuscamp0s_](https://github.com/viniciuscamp0s).
 - **Planilhas:** importar CSV com mapeamento de colunas e relatório por linha; exportar CSV.
 - **Painel do funil:** abertos, valor, valor ponderado, conversão, ticket médio, parados e previstos.
 - **Sua marca:** nome, logo e cor configuráveis na tela, modo claro e escuro.
+- **WhatsApp** pela Evolution API (opcional): conecta por QR ou por código de pareamento (para quem só tem o celular),
+  caixa de entrada com envio pela equipe. Nunca responde grupo, lista de transmissão nem status. Veja `docs/canais.md`.
+- **Agente SDR de IA** (Anthropic ou OpenAI): responde com as suas instruções e a sua base de conhecimento (perguntas
+  frequentes e PDF), registra dados no CRM, passa para a equipe quando precisa e nunca envia preço ou link que não
+  está na base. Teto diário de tokens com o gasto na tela. Veja `docs/sdr.md`.
+- **Follow-up automático** com mensagens prontas, sem IA: textos e esperas editáveis, só de segunda a sexta das 08h às
+  18h e sábado das 09h às 12h, nunca domingo; para quando o contato responde; depois, nutrição semanal. Veja
+  `docs/follow-up.md`.
 
 ## Instalação rápida (Docker)
 

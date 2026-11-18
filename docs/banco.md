@@ -40,6 +40,22 @@ select open_crm_proteger('minha_tabela'); -- liga o RLS, cria a política e dá 
 O teste "toda tabela com workspace_id tem RLS ligado" reprova a tabela que esquecer a última linha. Depois, espelhe
 a tabela em `server/db/tipos.ts`.
 
+## Tabelas da etapa 2 (WhatsApp, SDR, follow-up)
+
+| Tabela | Uma linha por | Observação |
+|---|---|---|
+| `canais_whatsapp` | espaço | Instância da Evolution, estado e hash do segredo do webhook |
+| `conversas` | contato | `jid` é o endereço de envio; `humano_desde`, `sdr_pausado` e `saiu_em` calam o que é automático |
+| `mensagens` | mensagem | `id_externo` único por espaço: reentrega do webhook não duplica |
+| `sdr_config` | espaço | Chave do provedor cifrada (`chave_cifrada`) |
+| `sdr_base` | item da base | Pergunta frequente ou texto extraído de PDF |
+| `sdr_gasto` | espaço e dia | Tokens somados por dia, no fuso da instalação |
+| `follow_up_config` | espaço | Passos e nutrição em `jsonb` |
+| `follow_ups` | conversa | Fase, passo e `geracao` (tarefa de geração velha não faz nada) |
+
+A fila (`fila_tarefas`) continua de sistema; o papel do app só pode **inserir** nela, no próprio espaço, para a
+tarefa nascer na mesma transação do dado que a criou.
+
 ## Migrações
 
 - Arquivo `NNNN_descricao.sql`, SQL puro, com um comentário no topo dizendo o porquê.

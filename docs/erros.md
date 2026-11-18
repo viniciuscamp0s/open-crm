@@ -35,6 +35,14 @@ erro, procure pelo `X-Request-Id` da resposta.
 | `importacao_grande` | Passa do limite de linhas | Mais de 5.000 linhas | Dividir o arquivo |
 | `arquivo_grande` | Arquivo grande demais | CSV acima de 2 MB | Dividir o arquivo |
 | `logo_invalida` | Logo inválida | Não é PNG, JPG ou WEBP, ou passa de 256 KB | Exportar a logo em PNG menor |
+| `whatsapp_nao_configurado` | WhatsApp não configurado | `EVOLUTION_URL` ou `EVOLUTION_API_KEY` vazias | Configurar a Evolution (`docs/canais.md`) |
+| `whatsapp_desconectado` | WhatsApp não conectado | O espaço ainda não conectou, ou o celular desconectou | Conectar de novo em Configurações > WhatsApp |
+| `whatsapp_indisponivel` | WhatsApp não respondeu | A Evolution recusou ou não respondeu (log `evolution_falhou`) | Conferir o contêiner da Evolution e a chave |
+| `destino_invalido` | Endereço não recebe mensagens | Destino é grupo, lista de transmissão, status ou canal | O CRM só conversa um a um |
+| `conversa_encerrada` | Contato pediu para sair | O contato pediu para não receber mais mensagens | Só ele pode retomar, escrevendo de novo |
+| `mensagem_vazia` | Escreva a mensagem | Envio sem texto | Escrever o texto |
+| `pdf_invalido` | Não conseguimos ler o PDF | PDF sem texto (digitalizado), protegido ou acima de 5 MB | Exportar o PDF com texto, ou colar o conteúdo como pergunta frequente |
+| `passos_invalidos` | Confira os passos | Espera fora de 5 min a 30 dias, texto acima de 1.000 caracteres ou mais de 12 passos | Corrigir a linha indicada |
 | `falha_interna` | Algo deu errado do nosso lado | Erro inesperado | Procurar o `requestId` no log; a pilha completa está lá |
 
 ## Mensagens do log
@@ -58,4 +66,12 @@ erro, procure pelo `X-Request-Id` da resposta.
 | `falha_inesperada` | Erro não previsto numa função de CRM | Ver `erro.pilha` e o `requestId` |
 | `tarefa_reagendada` / `tarefa_desistida` (escopo `fila`) | Tarefa agendada falhou; `motivo` diz por quê | Reagendada tenta de novo sozinha; desistida precisa de correção |
 | `saude_degradada` | `/api/health/deep` viu o banco ou a fila falhar | Conferir o Postgres |
+| `webhook_recusado` (escopo `whatsapp`) | Chegou aviso no webhook sem o segredo certo, ou de instância desconhecida | Se for a sua Evolution, conecte de novo o WhatsApp (o webhook é registrado de novo com segredo novo) |
+| `evento_ignorado` (escopo `whatsapp`) | Mensagem de grupo, lista, status, canal ou de controle; o campo `motivo` diz qual | Nada: é recusa prevista |
+| `evolution_falhou` (escopo `whatsapp`) | Chamada à Evolution deu erro; `status` e `caminho` dizem qual | Conferir `EVOLUTION_URL`, `EVOLUTION_API_KEY` e o contêiner da Evolution |
+| `envio_falhou` (escopo `whatsapp`) | Uma mensagem não saiu; ela fica marcada como "falhou" na conversa | Conferir a conexão do WhatsApp; reenviar pela conversa |
+| `sdr_teto_atingido` (escopo `sdr`) | O espaço passou do teto diário de tokens; o SDR fica quieto até o dia virar | Subir o teto em Configurações > Agente SDR, se fizer sentido |
+| `sdr_sem_chave` (escopo `sdr`) | SDR ligado sem chave do provedor de IA | Colar a chave em Configurações > Agente SDR |
+| `sdr_provedor_falhou` (escopo `sdr`) | O provedor de IA recusou ou não respondeu; `status` diz o motivo | 401: chave errada; 429: limite do provedor; 5xx: tentar depois (a fila tenta de novo) |
+| `sdr_conferencia_barrou` (escopo `sdr`) | A resposta citava preço ou link fora da base; a conversa passou para atendimento humano | Acrescentar a informação à base de conhecimento, se ela estiver certa |
 | `marca_indisponivel` | A tela não leu a marca (banco fora) | A tela usa a marca padrão até o banco voltar |

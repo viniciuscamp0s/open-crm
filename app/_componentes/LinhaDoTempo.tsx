@@ -13,6 +13,11 @@ const DESCRICAO: Record<string, (texto: string | null) => string> = {
   tarefa_criada: (t) => `Tarefa criada: ${t ?? ""}`,
   tarefa_concluida: (t) => `Tarefa concluída: ${t ?? ""}`,
   importado: () => "Importado de planilha",
+  conversa_iniciada: () => "Conversa de WhatsApp iniciada",
+  pediu_sair: () => "Pediu para não receber mais mensagens automáticas",
+  passou_para_humano: (t) => t ?? "SDR passou a conversa para a equipe",
+  humano_assumiu: () => "Atendimento humano assumiu a conversa",
+  devolvida_ao_sdr: () => "Conversa devolvida ao SDR",
 };
 
 export function LinhaDoTempo({ eventos, fuso }: { eventos: EventoComAutor[]; fuso: string }) {

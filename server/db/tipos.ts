@@ -196,6 +196,113 @@ export interface TabelaFila {
   concluido_em: Date | string | null;
 }
 
+export type EstadoCanal = "desconectado" | "conectando" | "conectado";
+export type AutorMensagem = "contato" | "sdr" | "humano" | "follow_up" | "nutricao";
+export type TipoMensagem = "texto" | "imagem" | "audio" | "video" | "documento" | "figurinha" | "outro";
+export type StatusMensagem = "recebida" | "pendente" | "enviada" | "falhou";
+export type ModoTeste = "teste" | "real";
+export type ProvedorIA = "anthropic" | "openai";
+export type FaseFollowUp = "cadencia" | "nutricao" | "parado";
+export type PassoFollowUp = { esperaMin: number; texto: string };
+type Booleano = ColumnType<boolean, boolean | undefined, boolean>;
+type Inteiro = ColumnType<number, number | undefined, number>;
+
+export interface TabelaCanaisWhatsapp {
+  id: Generated<string>;
+  workspace_id: string;
+  instancia: string;
+  estado: ColumnType<EstadoCanal, EstadoCanal | undefined, EstadoCanal>;
+  numero: string | null;
+  segredo_webhook_hash: string;
+  ultimo_evento_em: Date | string | null;
+  criado_em: Criado;
+  atualizado_em: Atualizado;
+}
+
+export interface TabelaConversas {
+  id: Generated<string>;
+  workspace_id: string;
+  contato_id: string;
+  jid: string;
+  sdr_pausado: Booleano;
+  humano_desde: Date | string | null;
+  saiu_em: Date | string | null;
+  nao_lidas: Inteiro;
+  ultima_mensagem_em: Date | string | null;
+  ultima_entrada_em: Date | string | null;
+  ultima_previa: string | null;
+  criado_em: Criado;
+}
+
+export interface TabelaMensagens {
+  id: Generated<string>;
+  workspace_id: string;
+  conversa_id: string;
+  direcao: "entrada" | "saida";
+  autor: AutorMensagem;
+  autor_id: string | null;
+  tipo: ColumnType<TipoMensagem, TipoMensagem | undefined, TipoMensagem>;
+  texto: string | null;
+  id_externo: string | null;
+  status: StatusMensagem;
+  erro: string | null;
+  criado_em: Criado;
+}
+
+export interface TabelaSdrConfig {
+  workspace_id: string;
+  ligado: Booleano;
+  modo: ColumnType<ModoTeste, ModoTeste | undefined, ModoTeste>;
+  numeros_teste: ColumnType<string[], string[] | undefined, string[]>;
+  provedor: ColumnType<ProvedorIA, ProvedorIA | undefined, ProvedorIA>;
+  modelo: string;
+  chave_cifrada: string | null;
+  nome_atendente: string | null;
+  prompt: ColumnType<string, string | undefined, string>;
+  teto_tokens_dia: Inteiro;
+  atualizado_em: Atualizado;
+}
+
+export interface TabelaSdrBase {
+  id: Generated<string>;
+  workspace_id: string;
+  tipo: "faq" | "pdf";
+  titulo: string;
+  conteudo: string;
+  criado_em: Criado;
+}
+
+export interface TabelaSdrGasto {
+  workspace_id: string;
+  dia: string;
+  tokens_entrada: Inteiro;
+  tokens_saida: Inteiro;
+  chamadas: Inteiro;
+}
+
+export interface TabelaFollowUpConfig {
+  workspace_id: string;
+  ligado: Booleano;
+  modo: ColumnType<ModoTeste, ModoTeste | undefined, ModoTeste>;
+  numero_teste: string | null;
+  passos: Json<PassoFollowUp[]>;
+  nutricao_ligada: Booleano;
+  nutricao: Json<string[]>;
+  atualizado_em: Atualizado;
+}
+
+export interface TabelaFollowUps {
+  workspace_id: string;
+  conversa_id: string;
+  fase: ColumnType<FaseFollowUp, FaseFollowUp | undefined, FaseFollowUp>;
+  passo: Inteiro;
+  geracao: Inteiro;
+  nutricao_indice: Inteiro;
+  proximo_em: Date | string | null;
+  motivo_parada: string | null;
+  atualizado_em: Atualizado;
+}
+
 export interface Database {
   user: TabelaUsuario;
   workspaces: TabelaWorkspaces;
@@ -212,6 +319,14 @@ export interface Database {
   campos_etapa: TabelaCamposEtapa;
   tarefas: TabelaTarefas;
   fila_tarefas: TabelaFila;
+  canais_whatsapp: TabelaCanaisWhatsapp;
+  conversas: TabelaConversas;
+  mensagens: TabelaMensagens;
+  sdr_config: TabelaSdrConfig;
+  sdr_base: TabelaSdrBase;
+  sdr_gasto: TabelaSdrGasto;
+  follow_up_config: TabelaFollowUpConfig;
+  follow_ups: TabelaFollowUps;
 }
 
 export type Contato = Selectable<TabelaContatos>;
@@ -222,5 +337,7 @@ export type Negocio = Selectable<TabelaNegocios>;
 export type Tarefa = Selectable<TabelaTarefas>;
 export type CampoDef = Selectable<TabelaCamposDef>;
 export type EventoLinha = Selectable<TabelaLinhaDoTempo>;
+export type Conversa = Selectable<TabelaConversas>;
+export type Mensagem = Selectable<TabelaMensagens>;
 export type NovoNegocio = Insertable<TabelaNegocios>;
 export type MudancaNegocio = Updateable<TabelaNegocios>;

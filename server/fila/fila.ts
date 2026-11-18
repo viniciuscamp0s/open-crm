@@ -1,7 +1,7 @@
 import "server-only";
 import { sql } from "kysely";
 import { esperaDaTentativa } from "@/lib/fila";
-import { sistema } from "@/server/db/contexto";
+import { sistema, type Trx } from "@/server/db/contexto";
 import { log } from "@/server/log";
 
 // Fila de tarefas agendadas no banco. Quem cria registra um tipo (registrarTipo) e enfileira (enfileirar);
@@ -39,6 +39,10 @@ export function registrarTipo(tipo: string, executor: Executor): void {
   tipos().set(tipo, executor);
 }
 
+/**
+ * Põe uma tarefa na fila. Dentro de comEspaco, passe a transação (trx): a tarefa só existe se o dado que a
+ * criou existir (se a transação desfaz, ela some junto) e fica presa ao espaço da transação.
+ */
 export async function enfileirar(t: {
   tipo: string;
   workspaceId?: string | null;
@@ -46,8 +50,8 @@ export async function enfileirar(t: {
   executarEm?: Date;
   chaveUnica?: string;
   maxTentativas?: number;
-}): Promise<number | null> {
-  const linha = await sistema()
+}, trx?: Trx): Promise<number | null> {
+  const consulta = (trx ?? sistema())
     .insertInto("fila_tarefas")
     .values({
       tipo: t.tipo,
@@ -57,9 +61,13 @@ export async function enfileirar(t: {
       chave_unica: t.chaveUnica ?? null,
       max_tentativas: t.maxTentativas ?? 5,
     })
-    .onConflict((oc) => oc.column("chave_unica").doNothing())
-    .returning("id")
-    .executeTakeFirst();
+    .onConflict((oc) => oc.column("chave_unica").doNothing());
+  // Dentro de comEspaco o papel do app só insere (não lê a fila): sem returning.
+  if (trx) {
+    await consulta.execute();
+    return null;
+  }
+  const linha = await consulta.returning("id").executeTakeFirst();
   return linha?.id ?? null;
 }
 

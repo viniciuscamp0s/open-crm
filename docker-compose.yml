@@ -1,5 +1,7 @@
 # OPEN-CRM: app + Postgres 17. Uso: preencha o .env (veja .env.example) e rode docker compose up -d --build.
 # A chave do primeiro acesso aparece em: docker compose logs app
+# WhatsApp (opcional): docker compose --profile whatsapp up -d --build sobe também a Evolution API
+# (passo a passo em docs/canais.md).
 
 services:
   db:
@@ -29,5 +31,34 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # Evolution API: liga o WhatsApp não oficial. Só sobe com --profile whatsapp. Guarda os dados dela num
+  # schema próprio (evolution) do mesmo Postgres. Não exposta para fora: só o app fala com ela.
+  # Versão fixada de propósito; troque só depois de testar a nova (docs/canais.md, "Atualizar a Evolution").
+  evolution:
+    image: evoapicloud/evolution-api:v2.3.7
+    profiles: ["whatsapp"]
+    environment:
+      SERVER_URL: http://evolution:8080
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY:?defina EVOLUTION_API_KEY no .env}
+      DATABASE_ENABLED: "true"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://opencrm:${POSTGRES_PASSWORD}@db:5432/opencrm?schema=evolution
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      DATABASE_SAVE_DATA_NEW_MESSAGE: "false"
+      DATABASE_SAVE_MESSAGE_UPDATE: "false"
+      DATABASE_SAVE_DATA_CONTACTS: "false"
+      DATABASE_SAVE_DATA_CHATS: "false"
+      CACHE_REDIS_ENABLED: "false"
+      CACHE_LOCAL_ENABLED: "true"
+      LOG_LEVEL: ERROR,WARN
+      TELEMETRY_ENABLED: "false"
+    volumes:
+      - evolution:/evolution/instances
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   dados:
+  evolution:

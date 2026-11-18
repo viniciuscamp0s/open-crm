@@ -15,6 +15,7 @@ export default async function LayoutInterno({ children }: { children: ReactNode 
   const itens: ItemNav[] = [
     { href: "/painel", rotulo: "Painel" },
     { href: "/negocios", rotulo: "Negócios" },
+    { href: "/conversas", rotulo: "Conversas" },
     { href: "/contatos", rotulo: "Contatos" },
     { href: "/empresas", rotulo: "Empresas" },
     { href: "/tarefas", rotulo: "Tarefas" },

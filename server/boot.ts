@@ -4,12 +4,13 @@ import { anunciarPrimeiroAcesso } from "@/server/auth/primeiro-acesso";
 import { migrarPostgres } from "@/server/db/migrar";
 import { processarFila } from "@/server/fila/fila";
 import { log } from "@/server/log";
+import { registrarTarefasAgendadas } from "@/server/tarefas-agendadas";
 
 // Sequência de subida (chamada por instrumentation.ts, uma vez por processo):
 // 1. confere o ambiente de produção e recusa subir quebrado, dizendo causa e solução;
 // 2. aplica as migrações pendentes (com trava, seguro com várias instâncias);
 // 3. anuncia o primeiro acesso no log, se ainda não houver conta;
-// 4. liga o relógio interno da fila (a cada 30 s).
+// 4. registra os tipos de tarefa da fila (SDR, follow-up) e liga o relógio interno (a cada 30 s).
 
 export const INTERVALO_DO_RELOGIO_MS = 30_000;
 
@@ -39,6 +40,7 @@ export async function subir(): Promise<void> {
   } catch (erro) {
     log.erro("boot", "primeiro_acesso_falhou", erro);
   }
+  registrarTarefasAgendadas();
   if (process.env.OPEN_CRM_RELOGIO !== "0") ligarRelogio();
 }
 

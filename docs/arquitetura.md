@@ -8,8 +8,8 @@ As decisões e o porquê de cada uma estão em `docs/desenho-v1.md`. Aqui fica o
 |---|---|
 | `app/` | Telas e rotas do Next.js 16 (App Router). `app/(app)/` são as telas internas; `app/(entrada)/` login e primeiro acesso; `app/api/` rotas de máquina |
 | `app/_componentes/` | Componentes de tela reaproveitados (formulário, linha do tempo, campos personalizados) |
-| `lib/` | Regra pura: telefone, dinheiro, CSV, campos, kanban, agenda, painel, papéis, erros |
-| `server/` | Tudo que faz I/O. `server/crm/` (dados de negócio), `server/auth/` (login, convites), `server/db/` (conexão, migração, isolamento), `server/fila/` (tarefas agendadas) |
+| `lib/` | Regra pura: telefone, dinheiro, CSV, campos, kanban, agenda, painel, papéis, erros; `lib/whatsapp/` (leitura do evento), `lib/sdr/` (montagem, conferência, gasto), `lib/follow-up/` (janela, cadência, textos) |
+| `server/` | Tudo que faz I/O. `server/crm/` (dados de negócio), `server/auth/` (login, convites), `server/db/` (conexão, migração, isolamento), `server/fila/` (tarefas agendadas), `server/whatsapp/` (Evolution, entrada, envio, caixa), `server/sdr/` (motor e provedores de IA), `server/follow-up/` (motor e configuração) |
 | `db/migrations/` | SQL oficial, em ordem |
 | `custom/` | O que é de quem instala (migrações 9000+ e o que mais quiser) |
 | `tests/unidade/` | Testes da regra pura e da documentação |
@@ -25,6 +25,15 @@ As decisões e o porquê de cada uma estão em `docs/desenho-v1.md`. Aqui fica o
 4. `comEspaco()` abre a transação com o papel `open_crm_app` e o espaço gravado: o RLS do Postgres filtra tudo.
 5. O retorno é um `Resultado`. Se for falha, a transação é desfeita e a tela mostra a mensagem do código
    (`lib/erros.ts`). Erro inesperado vira `falha_interna` na tela e pilha completa no log.
+
+## Caminho de uma mensagem de WhatsApp
+
+1. A Evolution chama o webhook; a rota confere o segredo e lê o evento (`lib/whatsapp/evento.ts`).
+2. `server/whatsapp/entrada.ts` grava numa transação e enfileira `sdr.responder`.
+3. O relógio da fila roda `server/sdr/motor.ts`, que chama a IA, confere e envia por `server/whatsapp/envio.ts`.
+4. A resposta enviada recomeça o follow-up; `followup.toque` (`server/follow-up/motor.ts`) envia os passos no horário.
+
+Os tipos de tarefa da fila são registrados num lugar só: `server/tarefas-agendadas.ts`.
 
 ## Como acrescentar uma função
 

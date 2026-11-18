@@ -15,6 +15,10 @@ mesmo commit.
 | Negócio | `negocios` | Oportunidade com valor, responsável e etapa |
 | Tarefa | `tarefas` | Algo a fazer com prazo e responsável |
 | Linha do tempo | `linha_do_tempo` | Eventos de um contato, empresa ou negócio |
+| Canal de WhatsApp | `canais_whatsapp` | O número conectado de um espaço (instância da Evolution) |
+| Conversa, mensagem | `conversas`, `mensagens` | A caixa de entrada: uma conversa por contato |
+| Agente SDR | `sdr_config`, `sdr_base`, `sdr_gasto` | IA que responde no WhatsApp, a base de conhecimento e o gasto do dia |
+| Follow-up | `follow_up_config`, `follow_ups` | Mensagens prontas por tempo e a posição de cada conversa nelas |
 
 ## Camadas
 
@@ -76,7 +80,24 @@ Sem biblioteca de componentes: um arquivo de tokens (`app/globals.css`) com modo
 em `app/_componentes/`. O kanban arrasta com o mouse e tem, em cada cartão, um seletor "mover para" que serve ao toque
 e ao teclado.
 
-## Fora da etapa 1
+## WhatsApp, SDR e follow-up (etapa 2)
 
-WhatsApp, SDR, follow-up, automações, API v1 e webhooks entram nas etapas seguintes, sobre esta fundação (a fila, o
-`Resultado`, os códigos de erro e o isolamento já estão prontos para elas).
+- **Canal**: Evolution API, uma instância por espaço, configurada para a instalação inteira por `EVOLUTION_URL` e
+  `EVOLUTION_API_KEY`. Um arquivo só fala com ela (`server/whatsapp/evolution.ts`); canal novo (Meta oficial) entra
+  atrás da mesma interface. Webhook por instância com segredo próprio (só o hash no banco), comparado em tempo
+  constante. Regras de entrada e envio em `docs/canais.md`.
+- **Entrada numa transação**: contato, conversa, mensagem (idempotente pelo id do WhatsApp), parada do follow-up e a
+  tarefa do SDR entram juntos. Para isso o papel do app pode **inserir** na fila (só no próprio espaço; ler e
+  processar continua só pelo caminho de sistema).
+- **Chamada externa nunca dentro de transação**: a IA e a Evolution são chamadas com o banco livre; antes de gravar o
+  resultado, o motor confere de novo se ainda é a vez dele.
+- **SDR**: provedor Anthropic (padrão `claude-opus-5-5` com esforço baixo, pelo SDK oficial) ou OpenAI. Conferência de
+  preço e link por código, teto diário de tokens por espaço, modo teste por número. Detalhes em `docs/sdr.md`.
+- **Follow-up**: mensagens prontas sem IA, janela seg a sex 08h às 18h e sáb 09h às 12h, nunca domingo; nutrição
+  semanal sem fim; `geracao` torna inofensiva toda tarefa velha. Detalhes em `docs/follow-up.md`.
+- **Atendimento humano** (`conversas.humano_desde`): assumir pela tela, pelo celular (com o SDR ligado) ou pela
+  ferramenta do SDR cala o SDR e o follow-up até alguém devolver a conversa.
+
+## Fora da etapa 2
+
+Automações por evento, API v1, webhooks de saída e o link de entrada de lead entram na etapa 3, sobre esta fundação.

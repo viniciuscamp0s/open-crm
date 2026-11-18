@@ -17,9 +17,12 @@ não existe zona proibida. O que existe são regras que mantêm o sistema seguro
 | Observabilidade | `docs/observabilidade.md` | Nunca segredo nem dado pessoal em `msg` de log |
 | Instalação e deploy | `docs/deploy.md` | Variável nova entra em `lib/ambiente.ts` e no `.env.example` |
 | Personalização | `docs/personalizacao.md` | Mudança de quem instala mora em `custom/` |
+| WhatsApp | `docs/canais.md` | Só `server/whatsapp/evolution.ts` fala com a Evolution; grupo e lista nunca |
+| Agente SDR | `docs/sdr.md` | Chamada à IA nunca dentro de transação; preço e link só da base |
+| Follow-up | `docs/follow-up.md` | Nada automático sai fora da janela, nem no domingo |
 
 Skills prontas (mesmo conteúdo em `.claude/skills/` e `.agents/skills/`): `instalar`, `personalizar`,
-`criar-campo-e-funil`.
+`criar-campo-e-funil`, `ligar-whatsapp`, `prompt-do-sdr`.
 
 ## Regras
 
@@ -67,7 +70,10 @@ Os mesmos portões rodam no CI (`.github/workflows/ci.yml`) e no gancho local `.
 | Login, convite, primeiro acesso | `server/auth/` |
 | Uma tela | `app/(app)/<tela>/page.tsx` e o `actions.ts` ao lado |
 | Cores e componentes visuais | `app/globals.css` |
-| Tarefa agendada | `server/fila/fila.ts` (`registrarTipo` e `enfileirar`) |
+| Tarefa agendada | `server/fila/fila.ts` (`enfileirar`) e `server/tarefas-agendadas.ts` (registro dos tipos) |
+| WhatsApp, caixa de entrada | `server/whatsapp/` e `lib/whatsapp/evento.ts` |
+| SDR (IA) | `server/sdr/` e `lib/sdr/` |
+| Follow-up | `server/follow-up/` e `lib/follow-up/` |
 | Subida do servidor | `server/boot.ts` |
 
 <!-- BEGIN:nextjs-agent-rules -->

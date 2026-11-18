@@ -30,6 +30,14 @@ export const MENSAGENS = {
   importacao_grande: "A planilha passa do limite de linhas. Divida em arquivos menores.",
   arquivo_grande: "O arquivo passa do tamanho permitido.",
   logo_invalida: "Use uma imagem PNG, JPG ou WEBP de até 256 KB.",
+  whatsapp_nao_configurado: "O WhatsApp não está configurado nesta instalação. Veja docs/canais.md.",
+  whatsapp_desconectado: "O WhatsApp deste espaço não está conectado. Conecte em Configurações > WhatsApp.",
+  whatsapp_indisponivel: "O WhatsApp não respondeu agora. Tente de novo em instantes.",
+  destino_invalido: "Este endereço não recebe mensagens do CRM (grupo, lista ou canal).",
+  conversa_encerrada: "Este contato pediu para não receber mais mensagens.",
+  mensagem_vazia: "Escreva a mensagem antes de enviar.",
+  pdf_invalido: "Não conseguimos ler o texto deste PDF. Use um PDF com texto (não digitalizado) de até 5 MB.",
+  passos_invalidos: "Confira os passos: cada espera vai de 5 minutos a 30 dias e cada texto tem até 1.000 caracteres.",
   falha_interna: "Algo deu errado do nosso lado. Tente de novo; se repetir, veja o log do servidor.",
 } as const;
 

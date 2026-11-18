@@ -17,6 +17,11 @@ export const TIPOS_DE_EVENTO = [
   "tarefa_criada",
   "tarefa_concluida",
   "importado",
+  "conversa_iniciada",
+  "pediu_sair",
+  "passou_para_humano",
+  "humano_assumiu",
+  "devolvida_ao_sdr",
 ] as const;
 export type TipoEvento = (typeof TIPOS_DE_EVENTO)[number];
 

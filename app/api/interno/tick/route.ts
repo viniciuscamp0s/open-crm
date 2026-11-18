@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { processarFila } from "@/server/fila/fila";
 import { log } from "@/server/log";
 import { conferirBearer } from "@/server/segredo";
+import { registrarTarefasAgendadas } from "@/server/tarefas-agendadas";
 
 // Cron externo: POST com "Authorization: Bearer <OPEN_CRM_SEGREDO_INTERNO>" roda uma rodada da fila.
 // Fail-closed: sem o segredo no ambiente, responde 503 e não roda nada.
@@ -25,6 +26,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
   try {
+    registrarTarefasAgendadas();
     return NextResponse.json({ ok: true, ...(await processarFila()) });
   } catch (erro) {
     log.erro("tick", "rodada_falhou", erro, { requestId: request.headers.get("x-request-id") });

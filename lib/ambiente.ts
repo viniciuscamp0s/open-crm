@@ -69,6 +69,23 @@ export const VARIAVEIS: Variavel[] = [
     producao: "opcional",
     descricao: "Pasta do PGlite em desenvolvimento (padrão .data/pglite)",
   },
+  {
+    nome: "EVOLUTION_URL",
+    producao: "opcional",
+    descricao:
+      "Endereço da Evolution API que conecta o WhatsApp (http://evolution:8080 no docker-compose). Vazio desliga o WhatsApp",
+  },
+  {
+    nome: "EVOLUTION_API_KEY",
+    producao: "opcional",
+    descricao: "Chave global da Evolution API (AUTHENTICATION_API_KEY dela). Obrigatória quando EVOLUTION_URL existe",
+  },
+  {
+    nome: "OPEN_CRM_WEBHOOK_URL",
+    producao: "opcional",
+    descricao:
+      "Endereço que a Evolution usa para avisar o CRM (padrão APP_URL). Use http://app:3000 quando os dois rodam no mesmo docker-compose",
+  },
   { nome: "LOG_NIVEL", producao: "opcional", descricao: "debug, info, aviso ou erro (padrão info)" },
 ];
 
@@ -138,6 +155,18 @@ export function conferirAmbiente(env: Record<string, string | undefined>): Probl
       variavel: "APP_URL",
       causa: "formato inválido",
       solucao: "Use só protocolo e domínio, sem barra no fim",
+    });
+  if (env.EVOLUTION_URL && !/^https?:\/\/[^/]+/.test(env.EVOLUTION_URL))
+    problemas.push({
+      variavel: "EVOLUTION_URL",
+      causa: "formato inválido",
+      solucao: "Use o endereço completo, ex.: http://evolution:8080",
+    });
+  if (env.EVOLUTION_URL && !env.EVOLUTION_API_KEY)
+    problemas.push({
+      variavel: "EVOLUTION_API_KEY",
+      causa: "vazia com EVOLUTION_URL definida",
+      solucao: "Copie a AUTHENTICATION_API_KEY da Evolution para EVOLUTION_API_KEY",
     });
   const iguais = ["BETTER_AUTH_SECRET", "OPEN_CRM_SEGREDO_INTERNO", "OPEN_CRM_CHAVE_CIFRA"].filter(
     (n, i, l) => env[n] && l.some((o, j) => j !== i && env[o] === env[n]),
