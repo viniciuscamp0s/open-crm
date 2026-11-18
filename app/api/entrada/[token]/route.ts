@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { ipDoVisitante } from "@/lib/ip";
 import { falha } from "@/lib/resultado";
 import { statusDoErro } from "@/server/api/http";
-import { receberLead } from "@/server/entrada/receber";
+import { linkAtivoExiste, receberLead } from "@/server/entrada/receber";
 import { lerCorpo } from "@/server/http/corpo";
 import { dentroDoLimite } from "@/server/http/limite";
 
@@ -60,8 +60,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   // teto por link (300 por minuto), que nenhum cabeçalho contorna.
   const confiaveis = ["127.0.0.1/32", "::1", ...(process.env.OPEN_CRM_PROXIES ?? "").split(",").map((s) => s.trim()).filter(Boolean)];
   const visitante = ipDoVisitante(request.headers.get("x-forwarded-for"), confiaveis) ?? "?";
-  // Token fora do formato nem entra no limitador (senão cada token inventado vira uma chave nova na memória).
-  if (!/^[A-Za-z0-9_-]{32}$/.test(token)) return erro("nao_encontrado");
+  // Só link que existe e está ativo entra no limitador: token inventado nunca vira chave nova na memória.
+  if (!(await linkAtivoExiste(token))) return erro("nao_encontrado");
   // O teto por visitante vem antes: quem estoura o dele não consome o teto do link.
   if (!dentroDoLimite(`entrada:${token}:${visitante}`, 20) || !dentroDoLimite(`entrada:${token}`, 300))
     return erro("muitas_requisicoes");

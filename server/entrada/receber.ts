@@ -22,6 +22,31 @@ export type LeadGravado = {
   ignorado?: boolean;
 };
 
+/**
+ * O link existe e está ativo? Consulta pelo índice único do token, antes do limitador: token inventado nunca vira
+ * contador na memória. A resposta fica 30 s em cache (só para tokens que existem), para o limite não custar uma
+ * consulta por requisição no tráfego normal.
+ */
+const linksConhecidos = new Map<string, number>();
+export async function linkAtivoExiste(token: string, agora: number = Date.now()): Promise<boolean> {
+  if (!/^[A-Za-z0-9_-]{32}$/.test(token)) return false;
+  const ate = linksConhecidos.get(token);
+  if (ate && ate > agora) return true;
+  const link = await sistema()
+    .selectFrom("links_entrada")
+    .select("id")
+    .where("token", "=", token)
+    .where("ativo", "=", true)
+    .executeTakeFirst();
+  if (!link) {
+    linksConhecidos.delete(token);
+    return false;
+  }
+  if (linksConhecidos.size >= 5_000) linksConhecidos.clear();
+  linksConhecidos.set(token, agora + 30_000);
+  return true;
+}
+
 export async function receberLead(token: string, corpo: Record<string, unknown>, requestId?: string | null): Promise<Resultado<LeadGravado>> {
   if (!/^[A-Za-z0-9_-]{32}$/.test(token)) return falha("nao_encontrado");
   const link = await sistema()
