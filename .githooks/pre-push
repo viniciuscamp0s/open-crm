@@ -1,6 +1,8 @@
 #!/usr/bin/env sh
 # Os mesmos portões do CI (.github/workflows/ci.yml). Ligue com: npm run hooks:instalar
 set -e
+# Privacidade primeiro: nada sai com dado pessoal ou interno (ferramentas/varredura.mjs, termos em publicar.local.json).
+node "$(git rev-parse --show-toplevel)/ferramentas/varredura.mjs" --pre-push
 npm run typecheck
 npm run lint
 VITEST_MAX_WORKERS=${VITEST_MAX_WORKERS:-1} npm test

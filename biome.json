@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!.next", "!node_modules", "!custom/**/*.sql"]
+    "includes": ["**", "!.next", "!node_modules", "!custom/**/*.sql", "!ferramentas"]
   },
   "formatter": {
     "enabled": true,
