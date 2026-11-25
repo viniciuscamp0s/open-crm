@@ -9,7 +9,7 @@ esperas editáveis, variável `{nome}` (primeiro nome do contato; sem nome, a fr
 nossa mensagem (SDR ou equipe) ──► cadência: passo 1, 2, 3... (cada um espera o seu tempo)
 último passo enviado ──► nutrição: uma mensagem por semana, em rodízio, sem fim
 o contato responde ──► para (e recomeça quando a nossa próxima mensagem sair)
-pediu para sair · atendimento humano · negócio ganho ou perdido ──► para
+pediu para sair ou recusou ("não tenho interesse") · atendimento humano · negócio ganho ou perdido ──► para
 ```
 
 A regra pura mora em `lib/follow-up/cadencia.ts`; o motor, em `server/follow-up/motor.ts`; o liga e desliga, em

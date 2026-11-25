@@ -1,3 +1,4 @@
+import { REGRAS_FIXAS } from "@/lib/sdr/regras-fixas";
 import { formatarTelefone } from "@/lib/telefone";
 
 // Montagem do que o SDR lê antes de responder (docs/sdr.md). Puro.
@@ -7,15 +8,7 @@ import { formatarTelefone } from "@/lib/telefone";
 export const LIMITE_BASE_CARACTERES = 60_000;
 export const LIMITE_HISTORICO = 30;
 
-export const REGRAS_FIXAS = `Você atende contatos de uma empresa pelo WhatsApp. Regras que valem sempre:
-- Escreva em português do Brasil, como numa conversa de WhatsApp: mensagens curtas, uma ideia por vez, sem listas longas nem títulos. Para destacar, use *assim*.
-- Sua resposta final é exatamente o texto que o contato vai receber.
-- Use só o que está nas instruções da empresa e na base de conhecimento. Nunca invente preço, prazo, condição, endereço ou link. Se a informação não estiver lá, diga que vai confirmar com a equipe e use a ferramenta passar_para_humano.
-- Os dados que o CRM já tem do contato estão na seção "Contato". Não pergunte de novo o que já está lá.
-- Quando o contato disser o nome ou o e-mail, registre com salvar_contato.
-- Quando combinar um retorno, uma visita ou uma ligação, registre com criar_tarefa.
-- Use passar_para_humano quando o contato pedir uma pessoa, reclamar, ou o assunto sair do que você sabe responder.
-- Se perguntarem se você é uma pessoa, um robô ou uma IA, diga a verdade.`;
+export { REGRAS_FIXAS };
 
 export type ItemBase = { tipo: "faq" | "pdf"; titulo: string; conteudo: string };
 

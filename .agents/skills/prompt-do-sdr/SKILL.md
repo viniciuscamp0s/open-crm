@@ -5,14 +5,27 @@ description: Escreve as instruções e a base de conhecimento do agente SDR do O
 
 # Escrever o prompt do SDR
 
-Referência: `docs/sdr.md`. As regras fixas (resposta curta, não inventar preço nem link, não perguntar o que o CRM já
-sabe, ser honesto se perguntarem se é IA) já vêm do sistema em `lib/sdr/prompt.ts`: não repita no prompt.
+Referência: `docs/sdr.md`. O método de venda (formato de WhatsApp, uma pergunta por vez, sem bordão nem desculpa,
+só preço e link das fontes, honestidade sobre ser IA) já vem do sistema em `lib/sdr/regras-fixas.ts`, com travas em
+código: não repita no prompt. As instruções descrevem só o negócio.
 
 1. Entreviste a pessoa, uma pergunta por vez: o que vende, para quem, região atendida, o que o SDR deve descobrir
    (ex.: nome, cidade, o que procura, prazo), quando passar para uma pessoa, tom (formal, próximo) e o nome de quem
    atende.
-2. Escreva as **instruções da empresa** em frases curtas, nessa ordem: quem somos; o que oferecemos; o que descobrir
-   na conversa e em que ordem; quando chamar a equipe; o que nunca dizer. Sem preços aqui: preço mora na base.
+2. Escreva as **instruções da empresa** como uma ficha, nesta ordem (cada seção em frases curtas):
+   - **Quem atende:** nome de uma pessoa real da equipe e o cargo (persona fictícia só se a empresa pedir).
+   - **Segmento:** o que a empresa faz e onde atende, em 1 ou 2 frases.
+   - **Público:** quem é, quem não é (e a frase educada para encerrar), o corte (valor mínimo, região).
+   - **Roteiro:** o objetivo da conversa numa frase e as fases: abertura (a frase entre aspas), a pergunta que
+     decide se vale seguir, as perguntas de qualificação na ordem (uma por vez, entre aspas), como apresentar a
+     proposta e o próximo passo concreto do fechamento.
+   - **Tom de voz:** 3 a 6 linhas, com as palavras que a marca usa e as que nunca usa.
+   - **Objeções:** cada uma com a resposta curta entre aspas, que já conduz ao próximo passo.
+   - **Quando chamar a equipe** e **o que nunca dizer**.
+   Sem preços aqui: preço mora na base. Cinco cuidados que evitam os erros mais caros: só o que o SDR pode dizer
+   ao contato (nada de "confirmado com o cliente", "PENDENTE", nota de quem montou); nenhum campo com placeholder
+   ("a definir", "R$ X"), porque o modelo completa inventando; linguagem natural, nunca seta nem símbolo; variável
+   sempre `{chave}`; nunca descreva capacidade que o SDR não tem (agendar, mandar arquivo).
 3. Monte a **base de conhecimento**: uma pergunta frequente por assunto (preço, prazo, forma de pagamento, endereço,
    horário, links), com a resposta exata. Tabela ou catálogo em PDF com texto entra pelo envio de PDF. Todo preço e
    todo link que o SDR puder citar precisa estar escrito ali, exatamente: a conferência barra o resto.

@@ -1,5 +1,6 @@
 import "server-only";
 import { pediuParaSair } from "@/lib/follow-up/textos";
+import { recusaExplicita } from "@/lib/sdr/recusa";
 import { formatarTelefone } from "@/lib/telefone";
 import { normalizarBusca } from "@/lib/texto";
 import type { MensagemRecebida } from "@/lib/whatsapp/evento";
@@ -208,7 +209,10 @@ export function registrarMensagem(
     // Reentrega do mesmo aviso: já gravado, nada mais acontece (nem segunda resposta do SDR).
     if (!inserida) return { gravada: false, conversaId: conversa.id, motivo: "duplicada" };
 
-    const pediu = pediuParaSair(m.texto);
+    // Pedido de saída ou recusa explícita ("não tenho interesse", "quem te deu meu número"): SDR e follow-up param
+    // na hora, sem gastar IA (docs/sdr.md, "Inteligência de vendas"). Dúvida e preço nunca são recusa.
+    const recusa = m.tipo === "texto" ? recusaExplicita(m.texto) : null;
+    const pediu = pediuParaSair(m.texto) || recusa !== null;
     const saiuAgora = !conversa.saiu && pediu;
     // Quem tinha pedido para sair e escreve de novo (sem ser outro pedido de saída) retoma a conversa.
     const retomou = conversa.saiu && !pediu;
@@ -238,7 +242,12 @@ export function registrarMensagem(
     if (saiuAgora) {
       await registrarEvento(trx, workspaceId, null, {
         tipo: "pediu_sair",
-        texto: "Pediu para não receber mais mensagens automáticas",
+        texto:
+          recusa === "sem_interesse"
+            ? "Disse que não tem interesse: o SDR e o follow-up pararam"
+            : recusa === "nao_reconhece_o_contato"
+              ? "Disse que não reconhece o contato: o SDR e o follow-up pararam"
+              : "Pediu para não receber mais mensagens automáticas",
         contatoId: conversa.contatoId,
       });
       return { gravada: true, conversaId: conversa.id, motivo: "pediu_sair" };

@@ -1,6 +1,7 @@
 import "server-only";
 import { diaNoFuso } from "@/lib/sdr/gasto";
 import { conferirResposta } from "@/lib/sdr/conferencia";
+import { conferirEstilo, limparPontuacao, ultimaPerguntaNossa } from "@/lib/sdr/estilo";
 import { blocoDoContato, historicoParaIA, LIMITE_HISTORICO, montarSistema } from "@/lib/sdr/prompt";
 import { decifrar } from "@/server/cifra";
 import { comEspaco, type Trx } from "@/server/db/contexto";
@@ -231,24 +232,32 @@ export async function responder(workspaceId: string, mensagemId: string, relogio
     await passarParaHumano(workspaceId, c.contatoId, c.conversaId, "O provedor de IA não quis responder esta conversa", relogio());
     return "humano";
   }
-  let texto = r.texto;
+  const perguntaNossa = ultimaPerguntaNossa(c.turnos);
+  const conferir = (t: string) => {
+    const fontes = conferirResposta(t, c.fontes);
+    const foraDaBase = fontes.ok ? [] : fontes.violacoes;
+    const estilo = conferirEstilo(t, perguntaNossa);
+    const erros = [
+      ...(foraDaBase.length ? [`citou ${foraDaBase.join(", ")}, que não está nas instruções nem na base`] : []),
+      ...estilo,
+    ];
+    return { erros, foraDaBase };
+  };
+  let texto = r.texto ? limparPontuacao(r.texto) : r.texto;
   if (texto) {
-    const conferencia = conferirResposta(texto, c.fontes);
-    if (!conferencia.ok) {
+    const primeira = conferir(texto);
+    if (primeira.erros.length) {
       r = await pedir(
-        `# Correção obrigatória\nSua resposta anterior citou ${conferencia.violacoes.join(", ")}, que não está na base de conhecimento. Reescreva sem citar esse valor ou endereço; se o contato precisa dele, diga que a equipe vai confirmar.`,
+        `# Correção obrigatória\nSua resposta anterior foi reprovada pela conferência: ${primeira.erros.join("; ")}. Escreva de novo, corrigindo isso. Se o contato precisa de um valor ou endereço que não está nas fontes, diga que a equipe vai confirmar.`,
       );
-      texto = r.texto;
-      const segunda = texto ? conferirResposta(texto, c.fontes) : ({ ok: true } as const);
-      if (!segunda.ok || r.recusou) {
-        log.aviso("sdr", "sdr_conferencia_barrou", { workspaceId, violacoes: conferencia.violacoes });
-        await passarParaHumano(
-          workspaceId,
-          c.contatoId,
-          c.conversaId,
-          `A resposta do SDR citava informação fora da base (${conferencia.violacoes.join(", ")})`,
-          relogio(),
-        );
+      texto = r.texto ? limparPontuacao(r.texto) : r.texto;
+      const segunda = texto ? conferir(texto) : { erros: [], foraDaBase: [] };
+      if (segunda.erros.length || r.recusou) {
+        log.aviso("sdr", "sdr_conferencia_barrou", { workspaceId, erros: segunda.erros.length ? segunda.erros : primeira.erros });
+        const motivo = segunda.foraDaBase.length
+          ? `A resposta do SDR citava informação fora da base (${segunda.foraDaBase.join(", ")})`
+          : `A resposta do SDR não passou na conferência (${(segunda.erros.length ? segunda.erros : primeira.erros).join("; ")})`;
+        await passarParaHumano(workspaceId, c.contatoId, c.conversaId, motivo, relogio());
         return "conferencia";
       }
     }

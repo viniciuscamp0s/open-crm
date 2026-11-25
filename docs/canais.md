@@ -36,7 +36,7 @@ troca o segredo: o anterior deixa de valer.
 | A mesma mensagem entregue duas vezes grava uma vez só (índice único do id do WhatsApp por espaço) e gera uma resposta só | `server/whatsapp/entrada.ts` |
 | Contato `@lid` (identificador anônimo) só ganha telefone quando o próprio evento traz o número real; senão fica sem telefone. O número do lid nunca vira telefone | `lib/whatsapp/evento.ts` |
 | Mensagem que sai do próprio celular: se é eco de um envio do CRM, só confirma o envio; se é alguém da equipe e o SDR está ligado, a conversa passa para atendimento humano | `server/whatsapp/entrada.ts` |
-| Quem escreve "sair", "parar", "me tira da lista" e parecidos não recebe mais nada automático; escrever de novo (sem ser outro pedido de saída) retoma | `lib/follow-up/textos.ts` |
+| Quem escreve "sair", "parar", "me tira da lista" e parecidos, ou recusa de forma explícita ("não tenho interesse", "quem te deu meu número"), não recebe mais nada automático; escrever de novo (sem ser outro pedido de saída) retoma | `lib/follow-up/textos.ts` e `lib/sdr/recusa.ts` |
 | Envio grava a mensagem como "pendente" antes de sair e marca "enviada" ou "falhou" depois: nada some sem rastro, e repetição de tarefa não envia duas vezes | `server/whatsapp/envio.ts` |
 
 ## Caixa de entrada

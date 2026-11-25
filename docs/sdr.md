@@ -4,6 +4,22 @@ O SDR responde no WhatsApp quem escreveu, com IA, usando só o que a empresa esc
 conhecimento (perguntas frequentes e PDFs). Ele registra dados no CRM pelas ferramentas e passa a conversa para uma
 pessoa quando precisa. Configuração na tela Configurações > Agente SDR.
 
+## Inteligência de vendas
+
+O SDR já vem treinado com o método de venda da [inteligencia-sdr](https://github.com/viniciuscamp0s/inteligencia-sdr):
+as regras e as travas que saíram de mais de 170 incidentes reais de agentes SDR em produção. A empresa só escreve o
+negócio dela (instruções e base); o resto já vem pronto.
+
+| O que | Onde |
+|---|---|
+| Regras fixas: formato de WhatsApp, uma pergunta por vez, nunca repetir pergunta, sem bordão, sem desculpa, tom de gente, verdade (só preço e link das fontes), honestidade sobre ser IA, quem é quem na conversa | `lib/sdr/regras-fixas.ts` |
+| Pontuação de robô (travessão, ponto e vírgula, reticências) limpa por código, sem outra chamada | `lib/sdr/estilo.ts` |
+| Conferência de estilo: desculpa, "fico à disposição" e parecidos, mais de 4 parágrafos ou parágrafo com mais de 300 caracteres, responder à pergunta do nosso lado como se fosse o contato | `lib/sdr/estilo.ts` |
+| Recusa explícita ("não tenho interesse", "quem te deu meu número") para o SDR e o follow-up sem gastar IA; preço, dúvida e o "não" que responde a uma pergunta nunca são recusa | `lib/sdr/recusa.ts` |
+
+As instruções da empresa seguem o roteiro da ficha (skill `prompt-do-sdr`): quem atende, o que vende, para quem, as
+fases da conversa com as frases entre aspas, tom, objeções e quando chamar a equipe.
+
 ## Provedor e modelo
 
 | Provedor | Modelo padrão | Como chama |
@@ -29,7 +45,7 @@ A chave da API fica cifrada no banco (`server/cifra.ts`) e nunca volta para a te
 3. Monta o pedido (`lib/sdr/prompt.ts`): regras fixas, instruções da empresa, base (até 60.000 caracteres), dados que
    o CRM já tem do contato (para não perguntar de novo) e as últimas 30 mensagens.
 4. Chama o provedor. Nenhuma transação do banco fica aberta enquanto a IA pensa.
-5. Soma o gasto do dia e passa a resposta pela **conferência**.
+5. Soma o gasto do dia, limpa a pontuação de robô e passa a resposta pela **conferência** (preço, link e estilo).
 6. Confere de novo se ainda é a vez dele, grava a mensagem e envia. A resposta recomeça o follow-up.
 
 ## Ferramentas no CRM
@@ -43,11 +59,11 @@ Presas ao espaço e ao contato da conversa (`server/sdr/ferramentas.ts`); toda e
 | `consultar_negocios` | Lê os negócios do contato (título, etapa, valor, situação) |
 | `passar_para_humano` | Passa para a equipe: o SDR e o follow-up param, e nasce uma tarefa com o motivo |
 
-## Conferência (preço e link)
+## Conferência (preço, link e estilo)
 
 `lib/sdr/conferencia.ts` lê a resposta e acha todo preço (R$ 1.234,56, 300 reais) e todo link (https://, www., domínio
-solto). Cada um tem de estar escrito nas instruções ou na base. Se não estiver, o SDR recebe uma correção e responde
-de novo, uma vez. Se insistir, nada sai: a conversa passa para a equipe com o motivo na tarefa. É código, não pedido no
+solto). Cada um tem de estar escrito nas instruções ou na base. A conferência de estilo (`lib/sdr/estilo.ts`) entra na mesma
+rodada. Se algo reprovar, o SDR recebe a lista de erros e responde de novo, uma vez. Se insistir, nada sai: a conversa passa para a equipe com o motivo na tarefa. É código, não pedido no
 prompt: a IA não consegue contornar.
 
 ## Teto de tokens

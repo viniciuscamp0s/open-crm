@@ -23,8 +23,10 @@ Criado por [viniciuscamp0s_](https://github.com/viniciuscamp0s).
 - **WhatsApp** pela Evolution API (opcional): conecta por QR ou por código de pareamento (para quem só tem o celular),
   caixa de entrada com envio pela equipe. Nunca responde grupo, lista de transmissão nem status.
 - **Agente SDR de IA** (Anthropic ou OpenAI): responde com as suas instruções e a sua base de conhecimento, registra
-  dados no CRM, passa para a equipe quando precisa e nunca envia preço ou link que não está na base. Teto diário de
-  tokens com o gasto na tela.
+  dados no CRM, passa para a equipe quando precisa e nunca envia preço ou link que não está na base. Já vem treinado
+  com o método de venda da [inteligencia-sdr](https://github.com/viniciuscamp0s/inteligencia-sdr): conversa que parece
+  gente, uma pergunta por vez, sem bordão nem desculpa, e recusa explícita encerrada sem gastar IA, com travas em
+  código. Teto diário de tokens com o gasto na tela.
 - **Follow-up automático** com mensagens prontas, sem IA, só em horário comercial (nunca domingo), e nutrição semanal.
 - **Automações:** "quando um negócio muda de etapa, se o valor passa de R$ 5.000, crie uma tarefa e avise o n8n".
   Gatilhos (contato criado, etiqueta, mensagem recebida, etapa mudou, ganho, perdido, parado há N dias, lead
