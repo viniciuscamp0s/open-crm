@@ -143,7 +143,7 @@ describe("SDR e follow-up", () => {
     const conversa = await banco.db.selectFrom("conversas").selectAll().executeTakeFirstOrThrow();
     expect(conversa.humano_desde).not.toBeNull();
     const tarefa = await banco.db.selectFrom("tarefas").selectAll().executeTakeFirstOrThrow();
-    expect(tarefa.descricao).toContain("preço R$ 10,00");
+    expect(tarefa.descricao).toContain("preço R$ 20,00");
   });
 
   it("teto diário: passou do teto, o SDR fica quieto sem chamar a IA", async () => {
