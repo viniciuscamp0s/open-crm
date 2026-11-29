@@ -48,6 +48,13 @@ Skills prontas (mesmo conteúdo em `.claude/skills/` e `.agents/skills/`): `inst
 9. **Sem telemetria.** Nenhuma chamada para fora que quem instala não configurou.
 10. **Requisição para endereço cadastrado por usuário só por `server/webhooks/rede.ts`** (confere o IP na conexão).
     Chamada para fora nunca dentro de transação.
+11. **Defeito só se afirma depois de reproduzido.** Correção de bug vem com reprodução e teste de regressão quando
+    viável, e a reprodução vale quando falha 3 de 3 vezes contra um controle que não falha, mudando **uma condição de
+    cada vez** (nova tentativa da mesma requisição, resposta perdida, relógio que pula, deploy no meio de uma tarefa
+    agendada, a mesma pessoa em duas abas). Bug que aparece "às vezes" ainda não foi entendido.
+12. **Tela se confere como quem usa, não como quem construiu.** Mudança visível é percorrida na largura de um celular
+    e com usuários de pouca paciência: quem clica duas vezes no mesmo botão, quem abre a mesma tela em duas abas, quem
+    volta pelo botão do navegador e quem perde a conexão no meio de um envio.
 
 ## Comandos
 
