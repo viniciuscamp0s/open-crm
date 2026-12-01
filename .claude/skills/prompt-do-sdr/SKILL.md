@@ -18,7 +18,10 @@ código: não repita no prompt. As instruções descrevem só o negócio.
    - **Público:** quem é, quem não é (e a frase educada para encerrar), o corte (valor mínimo, região).
    - **Roteiro:** o objetivo da conversa numa frase e as fases: abertura (a frase entre aspas), a pergunta que
      decide se vale seguir, as perguntas de qualificação na ordem (uma por vez, entre aspas), como apresentar a
-     proposta e o próximo passo concreto do fechamento.
+     proposta e o próximo passo concreto do fechamento. A abertura pede no máximo uma coisa simples; a
+     qualificação marca só o mínimo para chamar a equipe (em geral nome e o dado que define a proposta); o
+     que é só desejável vira a lista curta do pedido opcional da mensagem final, que nunca segura o
+     encaminhamento (regra fixa "Qualificação leve", em `lib/sdr/regras-fixas.ts`).
    - **Tom de voz:** 3 a 6 linhas, com as palavras que a marca usa e as que nunca usa.
    - **Objeções:** cada uma com a resposta curta entre aspas, que já conduz ao próximo passo.
    - **Quando chamar a equipe** e **o que nunca dizer**.

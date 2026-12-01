@@ -13,6 +13,7 @@ negócio dela (instruções e base); o resto já vem pronto.
 | O que | Onde |
 |---|---|
 | Regras fixas: formato de WhatsApp, uma pergunta por vez, nunca repetir pergunta, sem bordão, sem desculpa, tom de gente, verdade (só preço e link das fontes), honestidade sobre ser IA, quem é quem na conversa | `lib/sdr/regras-fixas.ts` |
+| Qualificação leve: a primeira mensagem pede no máximo uma coisa simples (nunca questionário nem dado técnico); antes de chamar a equipe, só o essencial que as instruções marcam como mínimo; o resto vai numa única mensagem final opcional, junto do encaminhamento, que nunca o segura. Medido em atendimento real: a primeira mensagem que pedia três dados ficava sem resposta em 42 a 44% das conversas, contra 28% na média | `lib/sdr/regras-fixas.ts` |
 | Pontuação de robô (travessão, ponto e vírgula, reticências) limpa por código, sem outra chamada | `lib/sdr/estilo.ts` |
 | Conferência de estilo: desculpa, "fico à disposição" e parecidos, mais de 4 parágrafos ou parágrafo com mais de 300 caracteres, responder à pergunta do nosso lado como se fosse o contato | `lib/sdr/estilo.ts` |
 | Recusa explícita ("não tenho interesse", "quem te deu meu número") para o SDR e o follow-up sem gastar IA; preço, dúvida e o "não" que responde a uma pergunta nunca são recusa | `lib/sdr/recusa.ts` |

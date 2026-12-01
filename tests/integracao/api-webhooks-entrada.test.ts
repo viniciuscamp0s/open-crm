@@ -56,7 +56,7 @@ describe("API v1", () => {
     const { id, chave } = dado(await criarChave(ctx, { nome: "n8n" }));
     const linha = await banco.db.selectFrom("chaves_api").selectAll().executeTakeFirstOrThrow();
     expect(chave).not.toContain(linha.segredo_hash);
-    expect(JSON.stringify(linha)).not.toContain(chave.split("_")[2]);
+    expect(JSON.stringify(linha)).not.toContain(chave.split("_").slice(2).join("_"));
     const errada = `${chave.slice(0, -4)}AAAA`;
     const r401 = await eu(api("/api/v1/eu", errada));
     expect(r401.status).toBe(401);
