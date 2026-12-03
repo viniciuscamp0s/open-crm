@@ -55,6 +55,14 @@ Skills prontas (mesmo conteúdo em `.claude/skills/` e `.agents/skills/`): `inst
 12. **Tela se confere como quem usa, não como quem construiu.** Mudança visível é percorrida na largura de um celular
     e com usuários de pouca paciência: quem clica duas vezes no mesmo botão, quem abre a mesma tela em duas abas, quem
     volta pelo botão do navegador e quem perde a conexão no meio de um envio.
+13. **Tela conferida por comando antes de dizer pronto.** `node ferramentas/conferir-390.mjs <url>` abre a tela num
+    Chrome ou Edge sem janela a 390 e 1440 px, em claro e escuro, salva os 4 prints numa pasta e acusa, sem IA:
+    rolagem horizontal, texto cortado, alvo de toque menor que 44 px (só no celular) e número partido (o símbolo da
+    moeda separado do valor). Tela com login: `--login <urlDoLogin> --email <email> --senha-env <VARIAVEL>`, sempre com
+    usuário de teste; a senha nunca vai por argumento. Saiu com código 1, corrija e rode de novo até zerar (2 é erro de
+    uso ou de ambiente). Página animada por rolagem leva `--rolagem`: 11 paradas de 0 a 100%, com print de cada uma,
+    acusando cena travada, rolagem horizontal no meio da página e fonte que falhou. Isso substitui conferir a largura
+    no olho; percorrer a tela como usuário (regra 12) continua.
 
 ## Comandos
 
@@ -66,6 +74,8 @@ Skills prontas (mesmo conteúdo em `.claude/skills/` e `.agents/skills/`): `inst
 | Testes | `npm test` (em PC com pouca memória: `VITEST_MAX_WORKERS=1 npm test`) |
 | Build | `npm run build` |
 | Tudo que o CI roda | `npm run verificar` |
+| Conferir uma tela (celular e computador, claro e escuro) | `node ferramentas/conferir-390.mjs <url>` |
+| Testar a conferência de tela | `node --test ferramentas/conferir-390.test.mjs` |
 | Migrar um Postgres de verdade | `npm run db:migrar` |
 
 Os mesmos portões rodam no CI (`.github/workflows/ci.yml`) e no gancho local `.githooks/pre-push`

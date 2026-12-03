@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-03
+
+- `ferramentas/conferir-390.mjs` (novo, sem IA e sem dependência): confere uma tela a 390 e 1440 px, em claro e
+  escuro, e acusa rolagem horizontal, texto cortado, alvo de toque menor que 44 px e número partido, com um print por
+  rodada. Aceita login de usuário de teste (senha só por variável de ambiente) e `--rolagem` para página animada
+  (cena travada, rolagem horizontal no meio, fonte que falhou).
+- Erro corrigido: `--rolagem 4` era recusado como "argumento a mais"; o número de paradas agora é lido.
+- Erro corrigido: no celular, a barra de rolagem ainda visível entrava no print de cada parada e fazia uma cena
+  travada passar como viva; as paradas agora são fotografadas sem a barra (falhava 3 de 3, passa 3 de 3).
+- `AGENTS.md`, regra 13: tela só é dita pronta depois de a conferência sair sem achado.
+
 ## 2026-11-30
 
 - SDR, regra fixa "Qualificação leve" (`lib/sdr/regras-fixas.ts`): a primeira mensagem pede no máximo uma coisa
