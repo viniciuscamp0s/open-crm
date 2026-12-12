@@ -37,7 +37,7 @@ Skills prontas (mesmo conteúdo em `.claude/skills/` e `.agents/skills/`): `inst
    (`server/crm/esquemas.ts`). Tipo TypeScript não é validação.
 4. **`lib/` é puro**: sem banco, sem rede, sem `Date.now()` solto (o relógio entra por parâmetro). Regra de negócio
    nova nasce lá, com teste em `tests/unidade/`.
-5. **Migração aplicada não se edita.** Correção vai num arquivo novo. Oficiais: `db/migrations/` (0001 a 8999).
+5. **Migração aplicada não se edita.** Correção vai num arquivo novo. `ALTER TABLE` começa com `SET LOCAL lock_timeout = '3s'` (`docs/banco.md`). Oficiais: `db/migrations/` (0001 a 8999).
    De quem instala: `custom/migrations/` (9000 a 9999).
 6. **Segredo nunca em log, nunca no git.** Segredo de integração guardado no banco passa por `server/cifra.ts`.
    Rota de máquina (cron, webhook) recusa tudo quando o segredo falta no ambiente.

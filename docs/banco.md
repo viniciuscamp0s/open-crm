@@ -78,6 +78,14 @@ eventos com 30 dias (os de varredura, 400), entregas com 30, execuções com 90,
 - Cada arquivo roda numa transação junto com o registro em `schema_migrations` (nome e hash).
 - Migração aplicada não se edita: o executor (`server/db/migrar.ts`) recusa subir se o hash mudou. Correção vai num
   arquivo novo.
+- **Teto de espera de trava.** Todo `ALTER TABLE` (inclusive `ADD COLUMN`, que pega um instante de trava exclusiva)
+  em tabela com tráfego começa com `SET LOCAL lock_timeout = '3s';`. Sem o teto, a migração fica na fila atrás de uma
+  transação longa e toda consulta que chega depois fica presa atrás dela: o sistema parece fora do ar. Se estourar, a
+  migração falha limpa (nada é registrado em `schema_migrations`) e se roda de novo. O `SET LOCAL` vale só para a
+  transação do arquivo.
+- **Índice em tabela grande** sai com `CREATE INDEX CONCURRENTLY`, que não roda dentro de transação. Como o executor
+  deste repositório roda cada arquivo numa transação, esse índice se cria à mão, fora da migração, e a migração
+  seguinte só o confere. Se o índice falhar no meio, ele fica `INVALID`: apague-o antes de repetir.
 - Em produção, o servidor migra sozinho ao subir, com trava (`pg_advisory_lock`) para várias instâncias. Para
   migrar à mão: `npm run db:migrar` (e `npm run db:conferir` só mostra o que falta).
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-12
+
+- Migração com teto de espera de trava (`docs/banco.md`, `AGENTS.md` regra 5): todo `ALTER TABLE` em tabela com
+  tráfego começa com `SET LOCAL lock_timeout = '3s'`, para não travar o sistema atrás de uma transação longa; se
+  estourar, a migração falha limpa e se roda de novo. Índice em tabela grande sai com `CREATE INDEX CONCURRENTLY`, fora
+  de transação (neste executor, à mão), e índice `INVALID` se apaga antes de repetir.
+
 ## 2026-12-03
 
 - `ferramentas/conferir-390.mjs` (novo, sem IA e sem dependência): confere uma tela a 390 e 1440 px, em claro e
