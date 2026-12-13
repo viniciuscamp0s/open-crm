@@ -63,6 +63,13 @@ Skills prontas (mesmo conteúdo em `.claude/skills/` e `.agents/skills/`): `inst
     uso ou de ambiente). Página animada por rolagem leva `--rolagem`: 11 paradas de 0 a 100%, com print de cada uma,
     acusando cena travada, rolagem horizontal no meio da página e fonte que falhou. Isso substitui conferir a largura
     no olho; percorrer a tela como usuário (regra 12) continua.
+14. **Reescrita se mede contra checagem congelada.** Reescrever ou simplificar um módulo pede plano aprovado por quem é
+    dono do sistema, uma área por vez, e três travas: **congelar antes** (rode a suíte no código original e anote quais
+    checagens passam e quantas são; a versão nova só vale se passar em todas); **a contagem não encolhe** (se a suíte
+    nova roda menos testes, por teste apagado ou por configuração ou mock novo que esconde caso, a checagem conta como
+    não conferida, nunca como verde); **medir o ganho** (tamanho do código sem testes antes e depois, pelos arquivos do
+    `git ls-files` da pasta, bytes / 4 como estimativa de tokens, escrito no plano e no commit). Reescrita que não
+    reduz não entra.
 
 ## Comandos
 

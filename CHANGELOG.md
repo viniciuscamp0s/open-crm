@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13
+
+- Regra 14 do `AGENTS.md`: reescrita ou simplificação de módulo se mede contra checagens congeladas. A suíte roda no
+  código original antes, a versão nova passa em todas sem rodar menos testes, e o tamanho antes e depois vai escrito;
+  reescrita que não reduz não entra.
+
 ## 2026-12-12
 
 - Migração com teto de espera de trava (`docs/banco.md`, `AGENTS.md` regra 5): todo `ALTER TABLE` em tabela com
