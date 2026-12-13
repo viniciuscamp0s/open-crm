@@ -5,6 +5,8 @@
 - Regra 14 do `AGENTS.md`: reescrita ou simplificação de módulo se mede contra checagens congeladas. A suíte roda no
   código original antes, a versão nova passa em todas sem rodar menos testes, e o tamanho antes e depois vai escrito;
   reescrita que não reduz não entra.
+- Teste da cifra de segredos sem falha intermitente: a adulteração agora troca um bit do dado, em vez de letras fixas no
+  fim, que em 1 de cada 256 vezes reproduziam o byte original.
 
 ## 2026-12-12
 

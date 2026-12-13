@@ -41,7 +41,11 @@ describe("cifra de segredo de integração", () => {
     expect(guardado).toMatch(/^v1\./);
     expect(guardado).not.toContain("token");
     expect(decifrar(guardado)).toBe("token-da-integracao");
-    expect(() => decifrar(`${guardado.slice(0, -2)}xx`)).toThrow();
+    // Adultera um bit do dado cifrado: trocar o fim do texto por letras fixas às vezes dava o mesmo byte (1 em 256).
+    const [versao, iv, tag, dado] = guardado.split(".");
+    const bytes = Buffer.from(dado ?? "", "base64url");
+    bytes[0] = (bytes[0] ?? 0) ^ 1;
+    expect(() => decifrar([versao, iv, tag, bytes.toString("base64url")].join("."))).toThrow();
     vi.stubEnv("OPEN_CRM_CHAVE_CIFRA", "");
     expect(() => cifrar("x")).toThrow(/OPEN_CRM_CHAVE_CIFRA/);
   });
