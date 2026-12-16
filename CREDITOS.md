@@ -9,3 +9,5 @@
 - A regra de teto de espera de trava em migração (`docs/banco.md`) parte da ideia do `engineering-database-optimizer`
   de [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) (MIT), reescrita do zero, sem código
   copiado.
+- As regras 16 e 17 do `AGENTS.md` e o complemento da regra 15 partem de ideias do livro prompt-and-agent-engineering,
+  de O2eg (Apache-2.0), reescritas do zero, sem texto nem código copiado.

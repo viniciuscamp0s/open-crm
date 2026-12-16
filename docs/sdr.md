@@ -21,6 +21,18 @@ negócio dela (instruções e base); o resto já vem pronto.
 As instruções da empresa seguem o roteiro da ficha (skill `prompt-do-sdr`): quem atende, o que vende, para quem, as
 fases da conversa com as frases entre aspas, tom, objeções e quando chamar a equipe.
 
+### Faixa de formulário não é o valor exato
+
+Formulário de anúncio costuma entregar o dado principal em faixa. Como o SDR não pergunta o que o CRM já tem, ele
+encaminharia só com a faixa. Medido em atendimento real: 52 de 70 encaminhamentos como qualificado saíram só com a faixa
+do formulário, e contatos que marcaram a faixa alta disseram valores muito menores na conversa. Se a sua proposta depende
+do número, escreva nas instruções que o valor exato é obrigatório: a regra fixa passa a pedir o valor depois da abertura
+(no máximo duas vezes), a não encaminhar como qualificado sem ele, a não registrar a faixa como valor e a conferir o
+corte pelo que o contato disse. Sem o valor, o follow-up segue como sempre. Sem essa linha nas instruções, nada muda.
+
+Isto é regra de prompt, não trava de código. Se encaminhar sem o valor custar caro no seu negócio, some uma checagem em
+`server/sdr/ferramentas.ts` (`passar_para_humano`) que recuse o encaminhamento qualificado sem o valor dito.
+
 ## Provedor e modelo
 
 | Provedor | Modelo padrão | Como chama |
@@ -84,3 +96,6 @@ o SDR fica quieto até o dia seguinte (log `sdr_teto_atingido`). A tela mostra o
 
 Deixe o modo **Teste** com o seu número em "Números de teste", escreva para o WhatsApp conectado e confira as respostas
 na tela Conversas. Só depois mude para **Real**.
+
+Ao mudar as instruções de um SDR já em uso, teste os mesmos casos antes e depois e conte à parte o que consertou e o que
+quebrou (`AGENTS.md`, regra 17).

@@ -25,6 +25,9 @@ código: não repita no prompt. As instruções descrevem só o negócio.
    - **Tom de voz:** 3 a 6 linhas, com as palavras que a marca usa e as que nunca usa.
    - **Objeções:** cada uma com a resposta curta entre aspas, que já conduz ao próximo passo.
    - **Quando chamar a equipe** e **o que nunca dizer**.
+   **Valor exato:** se o formulário entrega o dado que decide a proposta só em faixa ("de 1 mil a 3 mil por mês") e a
+   proposta depende do número, escreva no roteiro "pedir o valor exato de <dado> antes de encaminhar". A abertura não
+   muda; o pedido vem depois da primeira resposta do contato. Sem isso, o SDR trata a faixa como já respondida.
    Sem preços aqui: preço mora na base. Cinco cuidados que evitam os erros mais caros: só o que o SDR pode dizer
    ao contato (nada de "confirmado com o cliente", "PENDENTE", nota de quem montou); nenhum campo com placeholder
    ("a definir", "R$ X"), porque o modelo completa inventando; linguagem natural, nunca seta nem símbolo; variável
@@ -36,7 +39,8 @@ código: não repita no prompt. As instruções descrevem só o negócio.
    quem atende, instruções, teto diário, **modo Teste** com o número da pessoa em "Números de teste". Ligue.
 5. Peça à pessoa para conversar pelo WhatsApp como se fosse um cliente: perguntar preço, pedir link, pedir uma pessoa.
    Confira em Conversas: respostas curtas, preço só da base, passagem para a equipe quando pediu.
-6. Ajuste as instruções pelo que viu e repita o teste. Só então a pessoa muda para **Real**.
+6. Ajuste as instruções pelo que viu e repita o teste com os mesmos casos, anotando o que consertou e o que quebrou
+   (`AGENTS.md`, regra 17). Só então a pessoa muda para **Real**.
 
 Resposta barrada pela conferência aparece como tarefa "Continuar atendimento no WhatsApp" com o motivo: se a
 informação estiver certa, ela entra na base.

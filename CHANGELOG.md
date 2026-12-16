@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-16
+
+- SDR: faixa ou estimativa de formulário deixa de contar como valor exato quando as instruções da empresa exigem o
+  número (`lib/sdr/regras-fixas.ts`, `docs/sdr.md`, skill `prompt-do-sdr`). Erro corrigido: o SDR encaminhava como
+  qualificado só com a faixa. Sem essa exigência nas instruções, nada muda.
+- `AGENTS.md`, regra 15: retomada confere o real e repete a última verificação antes de código novo.
+- `AGENTS.md`, regra 16: teste de regra crítica se prova com defeito plantado de propósito.
+- `AGENTS.md`, regra 17: mudança de prompt do SDR se mede nos mesmos casos, separando consertos de quebras.
+
 ## 2026-12-13
 
 - Regra 14 do `AGENTS.md`: reescrita ou simplificação de módulo se mede contra checagens congeladas. A suíte roda no

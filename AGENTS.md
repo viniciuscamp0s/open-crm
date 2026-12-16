@@ -70,6 +70,17 @@ Skills prontas (mesmo conteúdo em `.claude/skills/` e `.agents/skills/`): `inst
     não conferida, nunca como verde); **medir o ganho** (tamanho do código sem testes antes e depois, pelos arquivos do
     `git ls-files` da pasta, bytes / 4 como estimativa de tokens, escrito no plano e no commit). Reescrita que não
     reduz não entra.
+15. **Retomada confere o real.** Trabalho retomado (sessão nova, resumo da anterior) se confere no git, nos arquivos e
+    nos processos, nunca só no resumo. Antes de escrever código novo, rode de novo a última verificação que tinha
+    passado: se ela falha, o problema é da passagem ou do ambiente, não da mudança que vem.
+16. **Teste de regra crítica se prova com defeito de propósito.** Dinheiro, permissão, envio a contato e trava só contam
+    como testados quando o teste falha com a regra quebrada: quebre a linha (inverta a condição, tire a trava), rode o
+    teste, veja falhar e desfaça. Suíte verde sozinha não prova: numa medição real, ela deixou passar 8 de 30 defeitos
+    plantados.
+17. **Mudança de prompt do SDR se mede nos mesmos casos, antes e depois,** contando à parte o que consertou e o que
+    quebrou. A média esconde a quebra: 15 consertados e 5 quebrados parece só "melhorou 10". Um erro crítico novo
+    (preço inventado, promessa que a empresa não fez, dado de outra pessoa) barra a mudança mesmo com ganho no total, e
+    todo caso real corrigido entra na lista de casos. O ensaio respeita o teto de tokens.
 
 ## Comandos
 
