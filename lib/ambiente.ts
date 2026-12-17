@@ -92,6 +92,21 @@ export const VARIAVEIS: Variavel[] = [
     descricao:
       "1 libera webhook de saída para http e endereço interno (n8n na mesma máquina ou rede). Deixe vazio se o destino é público",
   },
+  {
+    nome: "META_APP_SECRET",
+    producao: "opcional",
+    descricao: "Segredo do app da Meta. Obrigatório para receber cadastros e conferir a assinatura do webhook",
+  },
+  {
+    nome: "META_VERIFY_TOKEN",
+    producao: "opcional",
+    descricao: "Token de verificação do webhook da Meta, com pelo menos 16 caracteres",
+  },
+  {
+    nome: "META_GRAPH_VERSAO",
+    producao: "opcional",
+    descricao: "Versão da Graph API usada no cadastro da Meta (padrão v24.0)",
+  },
   { nome: "LOG_NIVEL", producao: "opcional", descricao: "debug, info, aviso ou erro (padrão info)" },
 ];
 
@@ -173,6 +188,18 @@ export function conferirAmbiente(env: Record<string, string | undefined>): Probl
       variavel: "EVOLUTION_API_KEY",
       causa: "vazia com EVOLUTION_URL definida",
       solucao: "Copie a AUTHENTICATION_API_KEY da Evolution para EVOLUTION_API_KEY",
+    });
+  if (env.META_VERIFY_TOKEN && env.META_VERIFY_TOKEN.length < 16)
+    problemas.push({
+      variavel: "META_VERIFY_TOKEN",
+      causa: "tem menos de 16 caracteres",
+      solucao: "Gere um valor aleatório com pelo menos 16 caracteres",
+    });
+  if (env.META_GRAPH_VERSAO && !/^v\d+\.\d+$/.test(env.META_GRAPH_VERSAO))
+    problemas.push({
+      variavel: "META_GRAPH_VERSAO",
+      causa: "formato inválido",
+      solucao: "Use o formato v24.0",
     });
   const iguais = ["BETTER_AUTH_SECRET", "OPEN_CRM_SEGREDO_INTERNO", "OPEN_CRM_CHAVE_CIFRA"].filter(
     (n, i, l) => env[n] && l.some((o, j) => j !== i && env[o] === env[n]),

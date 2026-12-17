@@ -5,7 +5,8 @@ import { ErroDoProvedor, MAX_RODADAS, MAX_TOKENS_RESPOSTA, TEMPO_LIMITE_MS } fro
 // Provedor OpenAI, pela API de chat completions com ferramentas (chamada HTTP direta, sem dependência a
 // mais). Mesmo contrato do provedor Anthropic: laço de ferramentas, tokens somados, recusa sinalizada.
 
-const URL = "https://api.openai.com/v1/chat/completions";
+const URL_OPENAI = "https://api.openai.com/v1/chat/completions";
+const URL_GROQ = "https://api.groq.com/openai/v1/chat/completions";
 const TETO_RESPOSTA = 2 * 1024 * 1024;
 
 type MensagemOpenAI = {
@@ -27,10 +28,10 @@ type RespostaOpenAI = {
   usage?: { prompt_tokens?: number; completion_tokens?: number };
 };
 
-async function chamar(chave: string, corpo: unknown): Promise<RespostaOpenAI> {
+async function chamar(url: string, chave: string, corpo: unknown): Promise<RespostaOpenAI> {
   let resposta: Response;
   try {
-    resposta = await fetch(URL, {
+    resposta = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${chave}` },
       body: JSON.stringify(corpo),
@@ -48,7 +49,7 @@ async function chamar(chave: string, corpo: unknown): Promise<RespostaOpenAI> {
   return JSON.parse(texto) as RespostaOpenAI;
 }
 
-export async function conversarOpenAI(p: PedidoIA): Promise<RespostaIA> {
+async function conversarCompativel(p: PedidoIA, url: string, groq: boolean): Promise<RespostaIA> {
   const sistema = [p.sistemaFixo, p.sistemaVariavel].filter((t) => t.trim()).join("\n\n");
   const mensagens: MensagemOpenAI[] = [
     { role: "system", content: sistema },
@@ -62,11 +63,12 @@ export async function conversarOpenAI(p: PedidoIA): Promise<RespostaIA> {
   const r: RespostaIA = { texto: null, tokensEntrada: 0, tokensSaida: 0, chamadas: 0, recusou: false };
 
   for (let rodada = 0; rodada < MAX_RODADAS; rodada++) {
-    const resposta = await chamar(p.chave, {
+    const resposta = await chamar(url, p.chave, {
       model: p.modelo,
       messages: mensagens,
-      max_completion_tokens: MAX_TOKENS_RESPOSTA,
       ...(ferramentas.length ? { tools: ferramentas } : {}),
+      ...(groq && ferramentas.length ? { tool_choice: "auto" } : {}),
+      max_completion_tokens: MAX_TOKENS_RESPOSTA,
     });
     r.chamadas++;
     r.tokensEntrada += resposta.usage?.prompt_tokens ?? 0;
@@ -98,3 +100,6 @@ export async function conversarOpenAI(p: PedidoIA): Promise<RespostaIA> {
   }
   return r;
 }
+
+export const conversarOpenAI = (p: PedidoIA): Promise<RespostaIA> => conversarCompativel(p, URL_OPENAI, false);
+export const conversarGroq = (p: PedidoIA): Promise<RespostaIA> => conversarCompativel(p, URL_GROQ, true);

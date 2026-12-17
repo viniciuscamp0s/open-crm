@@ -37,8 +37,11 @@ Isto é regra de prompt, não trava de código. Se encaminhar sem o valor custar
 
 | Provedor | Modelo padrão | Como chama |
 |---|---|---|
-| Anthropic (padrão) | `claude-opus-5-5`, esforço `low` | SDK oficial `@anthropic-ai/sdk` (`server/sdr/anthropic.ts`) |
+| Groq (padrão) | `llama-3.3-70b-versatile` | API compatível com a OpenAI (`server/sdr/openai.ts`) |
+| Anthropic | `claude-opus-5-5`, esforço `low` | SDK oficial `@anthropic-ai/sdk` (`server/sdr/anthropic.ts`) |
 | OpenAI | `gpt-5.4-mini` | API de chat completions por HTTP (`server/sdr/openai.ts`) |
+
+O plano grátis do Groq tem limite por minuto e por dia (console.groq.com/settings/limits): mantenha a base de conhecimento curta, ou troque para um provedor pago quando o volume crescer. Quando o limite estoura, a resposta volta para a fila e tenta de novo.
 
 O modelo é editável na tela. Por que esse padrão: conversa curta de WhatsApp não precisa de raciocínio longo, e o
 esforço baixo corta tokens e espera sem perder a qualidade da resposta. A parte fixa do pedido (regras, instruções da

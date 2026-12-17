@@ -22,9 +22,10 @@ não existe zona proibida. O que existe são regras que mantêm o sistema seguro
 | Follow-up | `docs/follow-up.md` | Nada automático sai fora da janela, nem no domingo |
 | Automações por evento | `docs/automacoes.md` | Evento sai na transação de quem muda o dado; ação nova respeita a trava contra laço |
 | API, webhooks, link de entrada | `docs/api.md` | Nome de evento publicado não muda; webhook só por `server/webhooks/rede.ts` (anti-SSRF) |
+| Cadastro da Meta | `docs/cadastro-meta.md` | Só `server/meta/graph.ts` fala com a Graph; webhook sem assinatura válida nunca grava |
 
 Skills prontas (mesmo conteúdo em `.claude/skills/` e `.agents/skills/`): `instalar`, `personalizar`,
-`criar-campo-e-funil`, `ligar-whatsapp`, `prompt-do-sdr`.
+`criar-campo-e-funil`, `ligar-whatsapp`, `ligar-cadastro-meta`, `prompt-do-sdr`.
 
 ## Regras
 
@@ -116,6 +117,7 @@ Os mesmos portões rodam no CI (`.github/workflows/ci.yml`) e no gancho local `.
 | Automações | `lib/automacoes/` e `server/automacoes/` (eventos em `server/eventos/`) |
 | API v1 | `app/api/v1/` e `server/api/` |
 | Webhook de saída, link de entrada | `server/webhooks/` e `server/entrada/` |
+| Cadastro de formulário da Meta | `server/meta/`, `lib/meta/` e `app/api/meta/webhook/route.ts` |
 | Subida do servidor | `server/boot.ts` |
 
 <!-- BEGIN:nextjs-agent-rules -->

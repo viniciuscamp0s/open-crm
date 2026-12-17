@@ -1,12 +1,12 @@
 import "server-only";
-import { lerLead } from "@/lib/entrada";
+import { lerLead, type LeadRecebido } from "@/lib/entrada";
 import { falha, ok, type Resultado } from "@/lib/resultado";
 import { normalizarBusca } from "@/lib/texto";
 import { codigoDoErroDoBanco } from "@/server/crm/base";
 import { obrigatoriosDaEtapa } from "@/server/crm/campos";
 import { registrarEvento } from "@/server/crm/linha-do-tempo";
 import { fimDaColuna } from "@/server/crm/negocios";
-import { comEspaco, sistema } from "@/server/db/contexto";
+import { comEspaco, sistema, type Trx } from "@/server/db/contexto";
 import { log } from "@/server/log";
 
 // Lead que chega pelo link de entrada (docs/api.md). Numa transação: acha o contato pelo telefone ou pelo
@@ -21,6 +21,84 @@ export type LeadGravado = {
   urlObrigado: string | null;
   ignorado?: boolean;
 };
+
+export async function gravarLead(
+  trx: Trx,
+  ws: string,
+  destino: { funilId: string | null; etapaId: string | null; origem: string; rotulo: string },
+  lead: LeadRecebido,
+  extras: { dados?: Record<string, unknown>; dadosContato?: Record<string, unknown> } = {},
+): Promise<Omit<LeadGravado, "urlObrigado" | "ignorado">> {
+  let contato = lead.telefone
+    ? await trx.selectFrom("contatos").select("id").where("workspace_id", "=", ws).where("telefone", "=", lead.telefone).executeTakeFirst()
+    : undefined;
+  if (!contato && lead.email) {
+    contato = await trx
+      .selectFrom("contatos")
+      .select("id")
+      .where("workspace_id", "=", ws)
+      .where("email", "=", lead.email)
+      .orderBy("criado_em")
+      .limit(1)
+      .executeTakeFirst();
+  }
+  const novo = !contato;
+  if (!contato) {
+    contato = await trx
+      .insertInto("contatos")
+      .values({
+        workspace_id: ws,
+        nome: lead.nome,
+        nome_busca: normalizarBusca(lead.nome),
+        telefone: lead.telefone,
+        email: lead.email,
+        origem: lead.origem ?? destino.origem,
+      })
+      .returning("id")
+      .executeTakeFirstOrThrow();
+    await registrarEvento(trx, ws, null, {
+      tipo: "contato_criado",
+      contatoId: contato.id,
+      dados: extras.dadosContato ?? { origem: destino.rotulo },
+    });
+  }
+  await registrarEvento(trx, ws, null, {
+    tipo: "lead_recebido",
+    contatoId: contato.id,
+    texto: destino.rotulo,
+    dados: extras.dados ?? { mensagem: lead.mensagem, empresa: lead.empresa, origem: lead.origem, utm: lead.utm },
+  });
+
+  let negocioId: string | null = null;
+  if (destino.funilId && destino.etapaId) {
+    const aberto = await trx
+      .selectFrom("negocios")
+      .select("id")
+      .where("workspace_id", "=", ws)
+      .where("contato_id", "=", contato.id)
+      .where("funil_id", "=", destino.funilId)
+      .where("status", "=", "aberto")
+      .executeTakeFirst();
+    const obrigatorios = await obrigatoriosDaEtapa(trx, ws, destino.etapaId);
+    if (!aberto && obrigatorios.length === 0) {
+      const n = await trx
+        .insertInto("negocios")
+        .values({
+          workspace_id: ws,
+          titulo: lead.nome.slice(0, 200),
+          funil_id: destino.funilId,
+          etapa_id: destino.etapaId,
+          contato_id: contato.id,
+          posicao: await fimDaColuna(trx, ws, destino.etapaId),
+        })
+        .returning("id")
+        .executeTakeFirstOrThrow();
+      negocioId = n.id;
+      await registrarEvento(trx, ws, null, { tipo: "negocio_criado", negocioId, contatoId: contato.id, texto: lead.nome });
+    }
+  }
+  return { contatoId: contato.id, negocioId, novo };
+}
 
 /**
  * O link existe e está ativo? Consulta pelo índice único do token, antes do limitador: token inventado nunca vira
@@ -67,77 +145,23 @@ export async function receberLead(token: string, corpo: Record<string, unknown>,
   const ws = link.workspace_id;
   try {
     return await comEspaco({ workspaceId: ws, userId: null }, async (trx) => {
-      let contato = lead.telefone
-        ? await trx.selectFrom("contatos").select("id").where("workspace_id", "=", ws).where("telefone", "=", lead.telefone).executeTakeFirst()
-        : undefined;
-      if (!contato && lead.email) {
-        contato = await trx
-          .selectFrom("contatos")
-          .select("id")
-          .where("workspace_id", "=", ws)
-          .where("email", "=", lead.email)
-          .orderBy("criado_em")
-          .limit(1)
-          .executeTakeFirst();
-      }
-      const novo = !contato;
-      if (!contato) {
-        contato = await trx
-          .insertInto("contatos")
-          .values({
-            workspace_id: ws,
-            nome: lead.nome,
-            nome_busca: normalizarBusca(lead.nome),
-            telefone: lead.telefone,
-            email: lead.email,
-            origem: lead.origem ?? link.origem ?? "link de entrada",
-          })
-          .returning("id")
-          .executeTakeFirstOrThrow();
-        await registrarEvento(trx, ws, null, { tipo: "contato_criado", contatoId: contato.id, dados: { link: link.nome } });
-      }
-      await registrarEvento(trx, ws, null, {
-        tipo: "lead_recebido",
-        contatoId: contato.id,
-        texto: link.nome,
-        dados: { link_id: link.id, mensagem: lead.mensagem, empresa: lead.empresa, origem: lead.origem, utm: lead.utm },
-      });
-
-      let negocioId: string | null = null;
-      if (link.funil_id && link.etapa_id) {
-        const aberto = await trx
-          .selectFrom("negocios")
-          .select("id")
-          .where("workspace_id", "=", ws)
-          .where("contato_id", "=", contato.id)
-          .where("funil_id", "=", link.funil_id)
-          .where("status", "=", "aberto")
-          .executeTakeFirst();
-        const obrigatorios = await obrigatoriosDaEtapa(trx, ws, link.etapa_id);
-        if (!aberto && obrigatorios.length === 0) {
-          const n = await trx
-            .insertInto("negocios")
-            .values({
-              workspace_id: ws,
-              titulo: lead.nome.slice(0, 200),
-              funil_id: link.funil_id,
-              etapa_id: link.etapa_id,
-              contato_id: contato.id,
-              posicao: await fimDaColuna(trx, ws, link.etapa_id),
-            })
-            .returning("id")
-            .executeTakeFirstOrThrow();
-          negocioId = n.id;
-          await registrarEvento(trx, ws, null, { tipo: "negocio_criado", negocioId, contatoId: contato.id, texto: lead.nome });
-        }
-      }
+      const gravado = await gravarLead(
+        trx,
+        ws,
+        { funilId: link.funil_id, etapaId: link.etapa_id, origem: link.origem ?? "link de entrada", rotulo: link.nome },
+        lead,
+        {
+          dadosContato: { link: link.nome },
+          dados: { link_id: link.id, mensagem: lead.mensagem, empresa: lead.empresa, origem: lead.origem, utm: lead.utm },
+        },
+      );
       await trx
         .updateTable("links_entrada")
         .set((eb) => ({ recebidos: eb("recebidos", "+", 1), ultimo_em: new Date() }))
         .where("workspace_id", "=", ws)
         .where("id", "=", link.id)
         .execute();
-      return ok({ contatoId: contato.id, negocioId, novo, urlObrigado: link.url_obrigado });
+      return ok({ ...gravado, urlObrigado: link.url_obrigado });
     });
   } catch (erro) {
     const codigo = codigoDoErroDoBanco(erro);

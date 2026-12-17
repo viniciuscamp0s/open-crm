@@ -1,5 +1,6 @@
 import { REGRAS_FIXAS } from "@/lib/sdr/regras-fixas";
 import { formatarTelefone } from "@/lib/telefone";
+import type { ParRespostaFormulario } from "@/lib/meta/cadastro";
 
 // Montagem do que o SDR lê antes de responder (docs/sdr.md). Puro.
 // A ordem importa para o cache do provedor: as regras fixas, o prompt da empresa e a base vêm primeiro e
@@ -80,6 +81,17 @@ export function blocoDoContato(c: DadosDoContato): string {
     linhas.push(`Negócios: ${negocios.join("; ")}`);
   }
   return `# Contato\n${linhas.join("\n")}`;
+}
+
+export function blocoDoCadastro(pares: ParRespostaFormulario[], aberturaEnviada: boolean): string {
+  if (!pares.length) return "";
+  const linhas = pares.slice(0, 12).map((p) => `- ${dadoDeTerceiro(p.pergunta, 200)}: ${dadoDeTerceiro(p.resposta, 300)}`);
+  if (aberturaEnviada) {
+    linhas.push(
+      "A abertura da conversa já foi enviada por nós (as primeiras mensagens do histórico). Não se apresente de novo: siga a partir da pergunta da abertura e não pergunte o que o cadastro já respondeu.",
+    );
+  }
+  return `# CADASTRO DO FORMULÁRIO\n${linhas.join("\n")}`;
 }
 
 export type MensagemDaConversa = { autor: string; tipo: string; texto: string | null };

@@ -17,11 +17,12 @@ export async function criarCanal(db: Db, workspaceId: string, instancia = "oc-te
 
 export type Enviada = { instancia: string; jid: string; texto: string };
 
-export function whatsappFalso(): ClienteWhatsapp & { enviadas: Enviada[]; falhar: boolean } {
+export function whatsappFalso(): ClienteWhatsapp & { enviadas: Enviada[]; falhar: boolean; numeroExiste: boolean } {
   let n = 0;
   const falso = {
     enviadas: [] as Enviada[],
     falhar: false,
+    numeroExiste: true,
     async criarInstancia() {},
     async definirWebhook() {},
     async conectar(_i: string, numero?: string) {
@@ -34,6 +35,9 @@ export function whatsappFalso(): ClienteWhatsapp & { enviadas: Enviada[]; falhar
       return "5511900000000";
     },
     async desconectar() {},
+    async conferirNumero(_instancia: string, numero: string) {
+      return falso.numeroExiste ? `${numero}@s.whatsapp.net` : null;
+    },
     async enviarTexto(instancia: string, jid: string, texto: string) {
       if (falso.falhar) throw new Error("evolution fora");
       falso.enviadas.push({ instancia, jid, texto });

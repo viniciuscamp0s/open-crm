@@ -133,3 +133,10 @@ Resposta: JSON → `201 { "ok": true }`, igual para contato novo, já existente 
 já está no CRM; quem precisa dos ids usa a API v1). Formulário → redireciona (303) para a
 página de obrigado do link ou mostra uma página simples de "recebemos". A tela de Integrações mostra o formulário HTML
 pronto para colar no site.
+
+## Webhook de cadastro da Meta
+
+`GET /api/meta/webhook` faz a verificação da Meta com `META_VERIFY_TOKEN`. `POST /api/meta/webhook` aceita até 1 MB,
+exige `X-Hub-Signature-256` (HMAC-SHA256 do corpo cru com `META_APP_SECRET`) e recusa tudo se o segredo não estiver
+configurado. A resposta válida apenas enfileira o cadastro; a leitura da Graph e a abertura no WhatsApp acontecem pela
+fila. Configuração, estados e travas estão em `docs/cadastro-meta.md`.

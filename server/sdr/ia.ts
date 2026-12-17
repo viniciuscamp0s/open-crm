@@ -2,7 +2,7 @@ import "server-only";
 import type { Turno } from "@/lib/sdr/prompt";
 import type { ProvedorIA } from "@/server/db/tipos";
 import { conversarAnthropic } from "./anthropic";
-import { conversarOpenAI } from "./openai";
+import { conversarGroq, conversarOpenAI } from "./openai";
 
 // Interface única com o provedor de IA do SDR (docs/sdr.md). O motor não sabe qual provedor está por
 // trás: cada um roda o próprio laço de ferramentas e devolve o texto final e os tokens gastos.
@@ -43,6 +43,7 @@ export const TEMPO_LIMITE_MS = 60_000;
 export const MODELO_PADRAO: Record<ProvedorIA, string> = {
   anthropic: "claude-opus-5-5",
   openai: "gpt-5.4-mini",
+  groq: "llama-3.3-70b-versatile",
 };
 
 /** Erro do provedor que vale a pena tentar de novo pela fila (limite, instabilidade). */
@@ -68,5 +69,6 @@ export function definirIAParaTestes(falso: Conversar | null): void {
 export function conversar(provedor: ProvedorIA, p: PedidoIA): Promise<RespostaIA> {
   const falso = (globalThis as GlobalComIA).__openCrmIA;
   if (falso) return falso(p);
+  if (provedor === "groq") return conversarGroq(p);
   return provedor === "openai" ? conversarOpenAI(p) : conversarAnthropic(p);
 }

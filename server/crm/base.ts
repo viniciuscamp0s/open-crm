@@ -51,6 +51,8 @@ export async function rodar<T>(
 export function codigoDoErroDoBanco(erro: unknown): CodigoErro {
   const e = erro as { code?: string; constraint?: string; message?: string };
   if (e?.code === "23505") {
+    if (e.constraint === "meta_paginas_page_id_key" || /meta_paginas_page_id_key/.test(e.message ?? ""))
+      return "meta_pagina_em_uso";
     return e.constraint === "contatos_telefone_unico" || /contatos_telefone_unico/.test(e.message ?? "")
       ? "telefone_em_uso"
       : "conflito";

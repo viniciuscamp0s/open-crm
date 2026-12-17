@@ -44,6 +44,9 @@ export default async function PaginaConfig() {
             <Link className="botao secundario" href="/config/whatsapp">
               WhatsApp
             </Link>
+            <Link className="botao secundario" href="/config/meta">
+              Cadastro da Meta
+            </Link>
             <Link className="botao secundario" href="/config/sdr">
               Agente SDR
             </Link>

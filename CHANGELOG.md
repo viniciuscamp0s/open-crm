@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 - 2026-12-17
+
+- Cadastro de formulário da Meta cria contato e negócio, abre a conversa no WhatsApp com mensagens prontas e segue com SDR e follow-up, com assinatura, isolamento, ritmo e freio contra falhas.
+- Groq entra como provedor gratuito padrão do SDR; Anthropic e OpenAI continuam disponíveis.
+
 ## 2026-12-16
 
 - SDR: faixa ou estimativa de formulário deixa de contar como valor exato quando as instruções da empresa exigem o

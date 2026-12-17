@@ -1,11 +1,24 @@
 import type { ColumnType, Generated, Insertable, Selectable, Updateable } from "kysely";
+import type {
+  TabelaAutomacaoExecucoes,
+  TabelaAutomacoes,
+  TabelaChavesApi,
+  TabelaEventos,
+  TabelaLinksEntrada,
+  TabelaMetaCadastros,
+  TabelaMetaPaginas,
+  TabelaRespostasFormulario,
+  TabelaWebhookEntregas,
+  TabelaWebhooksSaida,
+} from "./tipos-integracoes";
+export type { EstadoMetaCadastro, StatusEntrega, StatusExecucao } from "./tipos-integracoes";
 
 // Espelho das tabelas de db/migrations. Mudou a migração, muda aqui no mesmo commit.
 // bigint e numeric chegam como number (server/db/conversores.ts); date chega como "AAAA-MM-DD".
 
-type Criado = ColumnType<Date, Date | string | undefined, never>;
-type Atualizado = ColumnType<Date, Date | string | undefined, Date | string>;
-type Json<T> = ColumnType<T, string | undefined, string>;
+export type Criado = ColumnType<Date, Date | string | undefined, never>;
+export type Atualizado = ColumnType<Date, Date | string | undefined, Date | string>;
+export type Json<T> = ColumnType<T, string | undefined, string>;
 
 export type Papel = "dono" | "admin" | "membro";
 export type Entidade = "contato" | "empresa" | "negocio";
@@ -202,11 +215,11 @@ export type AutorMensagem = "contato" | "sdr" | "humano" | "follow_up" | "nutric
 export type TipoMensagem = "texto" | "imagem" | "audio" | "video" | "documento" | "figurinha" | "outro";
 export type StatusMensagem = "recebida" | "pendente" | "enviada" | "falhou";
 export type ModoTeste = "teste" | "real";
-export type ProvedorIA = "anthropic" | "openai";
+export type ProvedorIA = "anthropic" | "openai" | "groq";
 export type FaseFollowUp = "cadencia" | "nutricao" | "parado";
 export type PassoFollowUp = { esperaMin: number; texto: string };
-type Booleano = ColumnType<boolean, boolean | undefined, boolean>;
-type Inteiro = ColumnType<number, number | undefined, number>;
+export type Booleano = ColumnType<boolean, boolean | undefined, boolean>;
+export type Inteiro = ColumnType<number, number | undefined, number>;
 
 export interface TabelaCanaisWhatsapp {
   id: Generated<string>;
@@ -304,104 +317,6 @@ export interface TabelaFollowUps {
   atualizado_em: Atualizado;
 }
 
-export type StatusExecucao = "rodando" | "ok" | "parcial" | "ignorada" | "bloqueada" | "falhou";
-export type StatusEntrega = "pendente" | "entregue" | "falhou";
-
-export interface TabelaEventos {
-  id: Generated<string>;
-  workspace_id: string;
-  tipo: string;
-  contato_id: string | null;
-  negocio_id: string | null;
-  dados: Json<Record<string, unknown>>;
-  cadeia: ColumnType<string[], string[] | undefined, string[]>;
-  chave: string | null;
-  criado_em: Criado;
-}
-
-export interface TabelaAutomacoes {
-  id: Generated<string>;
-  workspace_id: string;
-  nome: string;
-  ativo: Booleano;
-  gatilho: string;
-  dias_parado: number | null;
-  condicoes: Json<unknown[]>;
-  acoes: Json<unknown[]>;
-  execucoes: Inteiro;
-  ultima_execucao_em: Date | string | null;
-  criado_por: string | null;
-  criado_em: Criado;
-  atualizado_em: Atualizado;
-}
-
-export interface TabelaAutomacaoExecucoes {
-  id: Generated<string>;
-  workspace_id: string;
-  automacao_id: string;
-  evento_id: string;
-  alvo_id: string | null;
-  status: StatusExecucao;
-  detalhe: string | null;
-  criado_em: Criado;
-}
-
-export interface TabelaChavesApi {
-  id: Generated<string>;
-  workspace_id: string;
-  nome: string;
-  prefixo: string;
-  segredo_hash: string;
-  criado_por: string | null;
-  criado_em: Criado;
-  ultimo_uso_em: Date | string | null;
-  revogada_em: Date | string | null;
-}
-
-export interface TabelaWebhooksSaida {
-  id: Generated<string>;
-  workspace_id: string;
-  nome: string;
-  url: string;
-  eventos: ColumnType<string[], string[] | undefined, string[]>;
-  segredo_cifrado: string;
-  ativo: Booleano;
-  falhas_seguidas: Inteiro;
-  desativado_motivo: string | null;
-  criado_em: Criado;
-  atualizado_em: Atualizado;
-}
-
-export interface TabelaWebhookEntregas {
-  id: Generated<string>;
-  workspace_id: string;
-  webhook_id: string;
-  evento_id: string;
-  evento_tipo: string;
-  corpo: Json<Record<string, unknown>>;
-  status: ColumnType<StatusEntrega, StatusEntrega | undefined, StatusEntrega>;
-  tentativas: Inteiro;
-  ultimo_http: number | null;
-  ultimo_erro: string | null;
-  criado_em: Criado;
-  entregue_em: Date | string | null;
-}
-
-export interface TabelaLinksEntrada {
-  id: Generated<string>;
-  workspace_id: string;
-  nome: string;
-  token: string;
-  origem: string | null;
-  funil_id: string | null;
-  etapa_id: string | null;
-  url_obrigado: string | null;
-  ativo: Booleano;
-  recebidos: Inteiro;
-  ultimo_em: Date | string | null;
-  criado_em: Criado;
-}
-
 export interface Database {
   user: TabelaUsuario;
   workspaces: TabelaWorkspaces;
@@ -433,6 +348,9 @@ export interface Database {
   webhooks_saida: TabelaWebhooksSaida;
   webhook_entregas: TabelaWebhookEntregas;
   links_entrada: TabelaLinksEntrada;
+  meta_paginas: TabelaMetaPaginas;
+  meta_cadastros: TabelaMetaCadastros;
+  respostas_formulario: TabelaRespostasFormulario;
 }
 
 export type Contato = Selectable<TabelaContatos>;
@@ -451,3 +369,5 @@ export type Automacao = Selectable<TabelaAutomacoes>;
 export type WebhookSaida = Selectable<TabelaWebhooksSaida>;
 export type WebhookEntrega = Selectable<TabelaWebhookEntregas>;
 export type LinkEntrada = Selectable<TabelaLinksEntrada>;
+export type MetaPagina = Selectable<TabelaMetaPaginas>;
+export type MetaCadastro = Selectable<TabelaMetaCadastros>;

@@ -32,6 +32,7 @@ export interface ClienteWhatsapp {
   estado(instancia: string): Promise<EstadoEvolution>;
   numeroConectado(instancia: string): Promise<string | null>;
   desconectar(instancia: string): Promise<void>;
+  conferirNumero(instancia: string, numero: string): Promise<string | null>;
   enviarTexto(instancia: string, jid: string, texto: string): Promise<{ idExterno: string }>;
 }
 
@@ -138,6 +139,11 @@ export function criarClienteEvolution(c: Config): ClienteWhatsapp {
     },
     async desconectar(instancia) {
       await chamar("DELETE", `/instance/logout/${nome(instancia)}`);
+    },
+    async conferirNumero(instancia, numero) {
+      const d = await chamar("POST", `/chat/whatsappNumbers/${nome(instancia)}`, { numbers: [numero] });
+      const item = (Array.isArray(d) ? d[0] : d) as { exists?: unknown; jid?: unknown } | null;
+      return item?.exists === true && typeof item.jid === "string" && destinoPermitido(item.jid) ? item.jid : null;
     },
     async enviarTexto(instancia, jid, texto) {
       if (!destinoPermitido(jid)) throw new EvolutionErro("destino");

@@ -2,9 +2,10 @@ import "server-only";
 import { diaNoFuso } from "@/lib/sdr/gasto";
 import { conferirResposta } from "@/lib/sdr/conferencia";
 import { conferirEstilo, limparPontuacao, ultimaPerguntaNossa } from "@/lib/sdr/estilo";
-import { blocoDoContato, historicoParaIA, LIMITE_HISTORICO, montarSistema } from "@/lib/sdr/prompt";
+import { blocoDoCadastro, blocoDoContato, historicoParaIA, LIMITE_HISTORICO, montarSistema } from "@/lib/sdr/prompt";
 import { decifrar } from "@/server/cifra";
 import { comEspaco, type Trx } from "@/server/db/contexto";
+import type { ProvedorIA } from "@/server/db/tipos";
 import { ErroDefinitivo } from "@/server/fila/fila";
 import { fuso, reiniciarFollowUp } from "@/server/follow-up/estado";
 import { log } from "@/server/log";
@@ -35,7 +36,7 @@ export type Desfecho =
 type Contexto = {
   conversaId: string;
   contatoId: string;
-  provedor: "anthropic" | "openai";
+  provedor: ProvedorIA;
   modelo: string;
   chaveCifrada: string | null;
   sistemaFixo: string;
@@ -115,7 +116,7 @@ async function carregar(
       return { ok: false, desfecho: "teto" };
     }
 
-    const [espaco, base, negocios, historico] = await Promise.all([
+    const [espaco, base, negocios, historico, respostas, abertura] = await Promise.all([
       trx.selectFrom("workspaces").select("nome").where("id", "=", workspaceId).executeTakeFirstOrThrow(),
       trx
         .selectFrom("sdr_base")
@@ -140,6 +141,22 @@ async function carregar(
         .orderBy("criado_em", "desc")
         .limit(LIMITE_HISTORICO)
         .execute(),
+      trx
+        .selectFrom("respostas_formulario")
+        .select("pares")
+        .where("workspace_id", "=", workspaceId)
+        .where("contato_id", "=", vez.contatoId)
+        .orderBy("recebido_em", "desc")
+        .limit(1)
+        .executeTakeFirst(),
+      trx
+        .selectFrom("meta_cadastros")
+        .select("id")
+        .where("workspace_id", "=", workspaceId)
+        .where("contato_id", "=", vez.contatoId)
+        .where("estado", "=", "aberto")
+        .limit(1)
+        .executeTakeFirst(),
     ]);
     const sistema = montarSistema({
       nomeAtendente: config.nome_atendente,
@@ -156,8 +173,10 @@ async function carregar(
         modelo: config.modelo,
         chaveCifrada: config.chave_cifrada,
         sistemaFixo: sistema.texto,
-        sistemaVariavel: blocoDoContato({ ...contato, negocios }),
-        fontes: sistema.fontes,
+        sistemaVariavel: [blocoDoContato({ ...contato, negocios }), blocoDoCadastro(respostas?.pares ?? [], !!abertura)]
+          .filter(Boolean)
+          .join("\n\n"),
+        fontes: [sistema.fontes, ...(respostas?.pares.map((p) => p.resposta) ?? [])].join("\n"),
         turnos: historicoParaIA(historico.reverse()),
       },
     };

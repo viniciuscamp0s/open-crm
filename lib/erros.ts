@@ -42,6 +42,10 @@ export const MENSAGENS = {
   muitas_requisicoes: "Muitas requisições em pouco tempo. Espere um minuto e tente de novo.",
   url_webhook_invalida: "Use um endereço https público. Endereço interno só com OPEN_CRM_WEBHOOK_REDE_INTERNA=1.",
   lead_sem_contato: "Mande pelo menos um telefone ou um e-mail válido.",
+  meta_token_invalido: "O token da página da Meta não é válido.",
+  meta_pagina_em_uso: "Esta página da Meta já pertence a outro espaço.",
+  meta_frases_invalidas: "Use de uma a três frases válidas para abrir a conversa.",
+  meta_nao_configurada: "O cadastro da Meta não está configurado nesta instalação.",
   falha_interna: "Algo deu errado do nosso lado. Tente de novo; se repetir, veja o log do servidor.",
 } as const;
 

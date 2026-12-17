@@ -9,6 +9,7 @@ import { sessaoAtual } from "@/server/auth/sessao";
 import { lerConfigSdr } from "@/server/sdr/config";
 import { MODELO_PADRAO } from "@/server/sdr/ia";
 import { acaoAdicionarFaq, acaoAdicionarPdf, acaoExcluirItem, acaoSalvarSdr } from "./actions";
+import { EscolhaProvedor } from "./Provedor";
 
 export const metadata: Metadata = { title: "Agente SDR" };
 
@@ -90,23 +91,7 @@ export default async function PaginaSdr() {
               />
             </label>
           </div>
-          <div className="linha-form">
-            <label>
-              Provedor de IA
-              <select name="provedor" defaultValue={c.provedor}>
-                <option value="anthropic">Anthropic (Claude)</option>
-                <option value="openai">OpenAI</option>
-              </select>
-            </label>
-            <label>
-              Modelo (vazio = padrão do provedor)
-              <input
-                name="modelo"
-                defaultValue={c.modelo}
-                placeholder={`${MODELO_PADRAO.anthropic} ou ${MODELO_PADRAO.openai}`}
-              />
-            </label>
-          </div>
+          <EscolhaProvedor provedor={c.provedor} modelo={c.modelo} padroes={MODELO_PADRAO} />
           <label>
             Chave da API do provedor {c.temChave ? "(salva; deixe vazio para manter)" : "(ainda não salva)"}
             <input name="chave" type="password" autoComplete="off" />

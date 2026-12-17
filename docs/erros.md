@@ -47,6 +47,10 @@ erro, procure pelo `X-Request-Id` da resposta.
 | `muitas_requisicoes` (HTTP 429) | Muitas requisições | Mais de 120 pedidos por minuto na mesma chave da API, ou mais de 20 leads por minuto do mesmo visitante no link de entrada | Esperar um minuto; na integração, espaçar os pedidos |
 | `url_webhook_invalida` | Use um endereço https público | Endereço http, local (localhost, 10.x, 192.168.x, 169.254.x), com usuário e senha, ou inválido | Usar https público; para n8n na mesma rede, `OPEN_CRM_WEBHOOK_REDE_INTERNA=1` |
 | `lead_sem_contato` | Mande telefone ou e-mail | O link de entrada recebeu lead sem telefone nem e-mail válido | Conferir os nomes dos campos do formulário (`docs/api.md`) |
+| `meta_token_invalido` | O token da página da Meta não é válido | Token vencido, de outra página ou sem permissão | Gerar outro token de página e trocar em Configurações > Cadastro da Meta |
+| `meta_pagina_em_uso` | Esta página da Meta já pertence a outro espaço | O mesmo `page_id` foi cadastrado em outro espaço | Excluir de lá antes de adicionar aqui |
+| `meta_frases_invalidas` | Use de uma a três frases válidas | Frase vazia, acima de 600 caracteres ou marcador inválido/repetido | Corrigir as mensagens da abertura |
+| `meta_nao_configurada` | O cadastro da Meta não está configurado | `META_APP_SECRET` ausente; o webhook recusa tudo | Preencher o ambiente e reiniciar |
 | `falha_interna` | Algo deu errado do nosso lado | Erro inesperado | Procurar o `requestId` no log; a pilha completa está lá |
 
 ## Mensagens do log
@@ -86,4 +90,6 @@ erro, procure pelo `X-Request-Id` da resposta.
 | `sdr_sem_chave` (escopo `sdr`) | SDR ligado sem chave do provedor de IA | Colar a chave em Configurações > Agente SDR |
 | `sdr_provedor_falhou` (escopo `sdr`) | O provedor de IA recusou ou não respondeu; `status` diz o motivo | 401: chave errada; 429: limite do provedor; 5xx: tentar depois (a fila tenta de novo) |
 | `sdr_conferencia_barrou` (escopo `sdr`) | A resposta citava preço ou link fora da base; a conversa passou para atendimento humano | Acrescentar a informação à base de conhecimento, se ela estiver certa |
+| `meta_webhook_falhou` (escopo `meta`) | A notificação válida não pôde ser gravada | Conferir banco e fila; a Meta tenta entregar de novo |
+| `meta_freio_ativado` (escopo `meta`) | Três aberturas seguidas falharam | Conferir a Evolution e soltar o freio na tela depois de corrigir |
 | `marca_indisponivel` | A tela não leu a marca (banco fora) | A tela usa a marca padrão até o banco voltar |

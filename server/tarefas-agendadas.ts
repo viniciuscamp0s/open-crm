@@ -8,6 +8,8 @@ import { TIPO_DISTRIBUIR } from "@/server/eventos/emitir";
 import { ErroDefinitivo, registrarTipo } from "@/server/fila/fila";
 import { TIPO_TOQUE } from "@/server/follow-up/estado";
 import { executarToque } from "@/server/follow-up/motor";
+import { processarCadastro } from "@/server/meta/processar";
+import { TIPO_META_CADASTRO } from "@/server/meta/receber";
 import { responder } from "@/server/sdr/motor";
 import { entregar, TIPO_ENTREGAR } from "@/server/webhooks/entrega";
 import { TIPO_SDR } from "@/server/whatsapp/entrada";
@@ -23,6 +25,11 @@ export function registrarTarefasAgendadas(): void {
   registrarTipo(TIPO_TOQUE, async (t) => {
     if (!t.workspaceId) throw new ErroDefinitivo("toque_sem_espaco");
     await executarToque(t.workspaceId, t.dados);
+  });
+  registrarTipo(TIPO_META_CADASTRO, async (t) => {
+    const cadastroId = t.dados.cadastroId;
+    if (!t.workspaceId || typeof cadastroId !== "string") throw new ErroDefinitivo("meta_sem_dados");
+    await processarCadastro(t.workspaceId, cadastroId);
   });
   registrarTipo(TIPO_DISTRIBUIR, async (t) => {
     const eventoId = t.dados.eventoId;

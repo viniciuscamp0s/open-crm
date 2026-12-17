@@ -71,6 +71,14 @@ tarefa nascer na mesma transação do dado que a criou.
 `contatos.etiquetas` (lista, até 30) e o autor `automacao` em `mensagens` também entram na 0007. Limpeza automática:
 eventos com 30 dias (os de varredura, 400), entregas com 30, execuções com 90, tarefas da fila terminadas com 7.
 
+## Tabelas do cadastro da Meta
+
+| Tabela | Uma linha por | Observação |
+|---|---|---|
+| `meta_paginas` | página da Meta | `page_id` é único na instalação; token cifrado, destino, abertura e freio pertencem a um espaço |
+| `meta_cadastros` | `leadgen_id` | Só ids, horas e estado; nunca guarda nome, telefone, e-mail nem resposta |
+| `respostas_formulario` | resposta recebida | Dado pessoal preso ao contato por chave composta e apagado com ele |
+
 ## Migrações
 
 - Arquivo `NNNN_descricao.sql`, SQL puro, com um comentário no topo dizendo o porquê.
