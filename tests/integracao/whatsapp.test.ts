@@ -114,12 +114,12 @@ describe("WhatsApp: webhook e caixa de entrada", () => {
     await chamar(corpoMensagem({ id: "M1", jid: PESSOA }));
     await chamar(corpoMensagem({ id: "M2", jid: PESSOA, texto: "alguém aí?" }));
     const lista = await listarConversas(ctx);
-    expect(lista.ok && lista.data[0]?.naoLidas).toBe(2);
-    const conversaId = lista.ok ? (lista.data[0]?.id ?? "") : "";
+    expect(lista.ok && lista.data.itens[0]?.naoLidas).toBe(2);
+    const conversaId = lista.ok ? (lista.data.itens[0]?.id ?? "") : "";
     const aberta = await abrirConversa(ctx, conversaId);
     expect(aberta.ok && aberta.data.mensagens.map((m) => m.texto)).toEqual(["Oi, quero saber mais", "alguém aí?"]);
     const depois = await listarConversas(ctx, { busca: "maria" });
-    expect(depois.ok && depois.data[0]?.naoLidas).toBe(0);
+    expect(depois.ok && depois.data.itens[0]?.naoLidas).toBe(0);
 
     const envio = await enviarComoEquipe(ctx, { conversaId, texto: "Oi, Maria! Sou da loja." });
     expect(envio.ok && envio.data.enviada).toBe(true);

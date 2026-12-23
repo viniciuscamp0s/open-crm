@@ -1,7 +1,8 @@
 import "server-only";
+import { sql } from "kysely";
 import { z } from "zod";
 import { camposFaltando } from "@/lib/campos";
-import { PASSO, posicaoEntre, precisaRenumerar, renumerar } from "@/lib/kanban";
+import { PASSO, posicaoEntre, precisaRenumerar } from "@/lib/kanban";
 import { falha, ok, type Resultado } from "@/lib/resultado";
 import type { Trx } from "@/server/db/contexto";
 import type { Negocio } from "@/server/db/tipos";
@@ -9,6 +10,7 @@ import { analisar, type Ctx, rodar } from "./base";
 import { obrigatoriosDaEtapa } from "./campos";
 import { centavos, dataOpcional, textoObrigatorio, uuid, uuidOpcional } from "./esquemas";
 import { type EventoComAutor, listarEventos, registrarEvento } from "./linha-do-tempo";
+import { acharVizinhos, topoDaColuna } from "./posicao";
 
 async function lerNegocio(trx: Trx, workspaceId: string, id: string): Promise<Negocio | undefined> {
   return trx
@@ -17,17 +19,6 @@ async function lerNegocio(trx: Trx, workspaceId: string, id: string): Promise<Ne
     .where("workspace_id", "=", workspaceId)
     .where("id", "=", id)
     .executeTakeFirst();
-}
-
-export async function fimDaColuna(trx: Trx, workspaceId: string, etapaId: string): Promise<number> {
-  const r = await trx
-    .selectFrom("negocios")
-    .select((eb) => eb.fn.max("posicao").as("max"))
-    .where("workspace_id", "=", workspaceId)
-    .where("etapa_id", "=", etapaId)
-    .where("status", "=", "aberto")
-    .executeTakeFirst();
-  return r?.max === null || r?.max === undefined ? PASSO : Number(r.max) + PASSO;
 }
 
 /** Campos obrigatórios da etapa que faltam no negócio (rótulos, para a tela). */
@@ -107,7 +98,7 @@ export function salvarNegocio(ctx: Ctx, entrada: unknown): Promise<Resultado<{ i
         workspace_id: ctx.workspaceId,
         funil_id: etapa.funil_id,
         etapa_id: etapa.id,
-        posicao: await fimDaColuna(trx, ctx.workspaceId, etapa.id),
+        posicao: await topoDaColuna(trx, ctx.workspaceId, etapa.id),
         criado_por: ctx.userId,
       })
       .returning("id")
@@ -127,17 +118,18 @@ const movimento = z.object({
   id: uuid,
   etapaId: uuid,
   indice: z.coerce.number().int().min(0).max(100_000).optional(),
+  depoisDe: uuid.nullable().optional(),
 });
 
 /**
- * Move o negócio para uma etapa (de qualquer funil) e para a posição `indice` da coluna (sem índice: fim).
+ * Move o negócio para uma etapa (de qualquer funil), logo abaixo de `depoisDe` ou na posição `indice` (sem os dois: topo).
  * Confere os campos obrigatórios da etapa de destino quando a etapa muda.
  */
 export function moverNegocio(ctx: Ctx, entrada: unknown): Promise<Resultado<null>> {
   return rodar(ctx, "trabalhar", "negocios.mover", async (trx) => {
     const v = analisar(movimento, entrada);
     if (!v.ok) return v.resultado;
-    const { id, etapaId, indice } = v.data;
+    const { id, etapaId, indice, depoisDe } = v.data;
     const negocio = await lerNegocio(trx, ctx.workspaceId, id);
     if (!negocio) return falha("nao_encontrado");
     if (negocio.status !== "aberto") return falha("negocio_fechado");
@@ -153,33 +145,17 @@ export function moverNegocio(ctx: Ctx, entrada: unknown): Promise<Resultado<null
       const faltam = await faltamParaEtapa(trx, ctx.workspaceId, destino.id, negocio.campos ?? {});
       if (faltam.length) return falha("campos_obrigatorios", faltam);
     }
-    const coluna = async () =>
-      trx
-        .selectFrom("negocios")
-        .select(["id", "posicao"])
-        .where("workspace_id", "=", ctx.workspaceId)
-        .where("etapa_id", "=", destino.id)
-        .where("status", "=", "aberto")
-        .where("id", "!=", id)
-        .orderBy("posicao")
-        .orderBy("id")
-        .execute();
-    let outros = await coluna();
-    const i = Math.min(indice ?? outros.length, outros.length);
-    let acima = outros[i - 1]?.posicao ?? null;
-    let abaixo = outros[i]?.posicao ?? null;
+    const lugar = { indice, depoisDe };
+    let { acima, abaixo } = await acharVizinhos(trx, ctx.workspaceId, id, destino.id, lugar);
     if (precisaRenumerar(acima, abaixo)) {
-      for (const r of renumerar(outros.map((o) => o.id))) {
-        await trx
-          .updateTable("negocios")
-          .set({ posicao: r.posicao })
-          .where("workspace_id", "=", ctx.workspaceId)
-          .where("id", "=", r.id)
-          .execute();
-      }
-      outros = await coluna();
-      acima = outros[i - 1]?.posicao ?? null;
-      abaixo = outros[i]?.posicao ?? null;
+      await sql`
+        update negocios n set posicao = r.ordem * ${PASSO}::double precision
+        from (
+          select id, row_number() over (order by posicao, id) as ordem from negocios
+          where workspace_id = ${ctx.workspaceId} and etapa_id = ${destino.id} and status = 'aberto' and id <> ${id}
+        ) r
+        where n.workspace_id = ${ctx.workspaceId} and n.id = r.id`.execute(trx);
+      ({ acima, abaixo } = await acharVizinhos(trx, ctx.workspaceId, id, destino.id, lugar));
     }
     await trx
       .updateTable("negocios")
@@ -207,7 +183,7 @@ const fechamento = z.object({
   motivo: z.string().trim().max(500).optional().default(""),
 });
 
-/** Ganhar, perder (com motivo) ou reabrir. Reabrir volta o negócio para o fim da coluna da etapa dele. */
+/** Ganhar, perder (com motivo) ou reabrir. Reabrir volta o negócio para o topo da coluna da etapa dele. */
 export function fecharNegocio(ctx: Ctx, entrada: unknown): Promise<Resultado<null>> {
   return rodar(ctx, "trabalhar", "negocios.fechar", async (trx) => {
     const v = analisar(fechamento, entrada);
@@ -229,7 +205,7 @@ export function fecharNegocio(ctx: Ctx, entrada: unknown): Promise<Resultado<nul
               status: "aberto",
               fechado_em: null,
               motivo_perda: null,
-              posicao: await fimDaColuna(trx, ctx.workspaceId, negocio.etapa_id),
+              posicao: await topoDaColuna(trx, ctx.workspaceId, negocio.etapa_id),
             }
           : {
               status: resultado,

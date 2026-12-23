@@ -5,7 +5,7 @@ import { normalizarBusca } from "@/lib/texto";
 import { codigoDoErroDoBanco } from "@/server/crm/base";
 import { obrigatoriosDaEtapa } from "@/server/crm/campos";
 import { registrarEvento } from "@/server/crm/linha-do-tempo";
-import { fimDaColuna } from "@/server/crm/negocios";
+import { topoDaColuna } from "@/server/crm/posicao";
 import { comEspaco, sistema, type Trx } from "@/server/db/contexto";
 import { log } from "@/server/log";
 
@@ -89,7 +89,7 @@ export async function gravarLead(
           funil_id: destino.funilId,
           etapa_id: destino.etapaId,
           contato_id: contato.id,
-          posicao: await fimDaColuna(trx, ws, destino.etapaId),
+          posicao: await topoDaColuna(trx, ws, destino.etapaId),
         })
         .returning("id")
         .executeTakeFirstOrThrow();

@@ -19,7 +19,7 @@ export default async function PaginaContato(props: PageProps<"/contatos/[id]">) 
   const { id } = await props.params;
   const { ctx } = await sessaoAtual();
   const { contato, negocios, eventos } = exigir(await obterContato(ctx, id));
-  const empresas = exigir(await opcoesDeEmpresa(ctx));
+  const empresas = exigir(await opcoesDeEmpresa(ctx, contato.empresa_id));
   const campos = exigir(await listarCampos(ctx, "contato"));
   return (
     <div className="pilha">
@@ -71,7 +71,11 @@ export default async function PaginaContato(props: PageProps<"/contatos/[id]">) 
                 </label>
                 <label>
                   Etiquetas (separadas por vírgula)
-                  <input name="etiquetas" defaultValue={(contato.etiquetas ?? []).join(", ")} placeholder="vip, quente" />
+                  <input
+                    name="etiquetas"
+                    defaultValue={(contato.etiquetas ?? []).join(", ")}
+                    placeholder="vip, quente"
+                  />
                 </label>
               </div>
               <label>

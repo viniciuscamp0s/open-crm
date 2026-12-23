@@ -102,7 +102,7 @@ p {
 /* Moldura */
 .shell {
   display: grid;
-  grid-template-columns: 232px 1fr;
+  grid-template-columns: 232px minmax(0, 1fr);
   min-height: 100dvh;
 }
 .lateral {
@@ -184,7 +184,7 @@ p {
 
 @media (max-width: 860px) {
   .shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .lateral {
     position: static;
@@ -486,71 +486,6 @@ td a:hover {
   border-radius: inherit;
 }
 
-/* Kanban */
-.quadro {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(260px, 1fr);
-  gap: var(--e3);
-  overflow-x: auto;
-  padding-bottom: var(--e3);
-  align-items: start;
-}
-.coluna {
-  background: var(--superficie-2);
-  border-radius: var(--raio);
-  padding: var(--e3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--e2);
-  min-height: 180px;
-}
-.coluna.alvo {
-  outline: 2px dashed var(--marca);
-  outline-offset: -2px;
-}
-.coluna header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--e2);
-  font-weight: 600;
-}
-.coluna header .sutil {
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-.card {
-  background: var(--superficie);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-p);
-  padding: var(--e3);
-  box-shadow: var(--sombra);
-  display: flex;
-  flex-direction: column;
-  gap: var(--e1);
-  cursor: grab;
-}
-.card.arrastando {
-  opacity: 0.5;
-}
-.card a {
-  font-weight: 600;
-  text-decoration: none;
-}
-.card .linha {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--e2);
-  font-size: 0.82rem;
-  color: var(--tinta-3);
-}
-.card select {
-  min-height: 30px;
-  padding: 2px 6px;
-  font-size: 0.8rem;
-}
-
 /* Linha do tempo */
 .tempo {
   list-style: none;
@@ -673,4 +608,26 @@ td a:hover {
   font-size: 28px;
   font-weight: 700;
   letter-spacing: 4px;
+}
+
+/* Celular: tudo que se toca tem 44 px. */
+@media (max-width: 860px) {
+  .marca,
+  .nav a,
+  .botao,
+  .botao.pequeno,
+  details.cartao > summary,
+  input:not([type="checkbox"]),
+  select {
+    min-height: 44px;
+  }
+  .nav a,
+  td a,
+  details.cartao > summary {
+    display: flex;
+    align-items: center;
+  }
+  td a {
+    min-height: 44px;
+  }
 }

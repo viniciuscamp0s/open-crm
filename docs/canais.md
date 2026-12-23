@@ -41,9 +41,12 @@ troca o segredo: o anterior deixa de valer.
 
 ## Caixa de entrada
 
-Tela Conversas: lista com não lidas, busca por nome ou telefone, conversa aberta com o autor de cada mensagem (contato,
-SDR, equipe, follow-up, nutrição) e o estado do envio. Botões: **Assumir atendimento** (o SDR e o follow-up ficam
-quietos), **Devolver ao SDR** e **Pausar SDR nesta conversa**. Com o SDR ligado, quem envia pela tela assume a
+Tela Conversas: lista de 40 em 40 com não lidas, etapa do negócio e etiquetas; busca por nome, telefone ou texto da
+mensagem; filtros por situação, etapa e etiqueta. A conversa aberta mostra o autor de cada mensagem (contato, SDR,
+equipe, follow-up, nutrição, automação) e o estado do envio. A mesma conversa abre ao lado do Kanban
+(`app/_componentes/Conversa.tsx`). **Esperando a equipe** é quem falou por último, não pediu para sair e não está com o
+SDR. Botões: **Assumir atendimento** (o SDR e o follow-up ficam
+quietos), **Devolver ao SDR** e **Pausar SDR**. Com o SDR ligado, quem envia pela tela assume a
 conversa.
 
 ## Atualizar a Evolution

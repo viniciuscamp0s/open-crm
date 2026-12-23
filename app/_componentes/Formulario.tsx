@@ -27,6 +27,11 @@ export function Formulario({
 }: Props) {
   const [estado, despachar, pendente] = useActionState(action, {});
   const ref = useRef<HTMLFormElement>(null);
+  // Dois cliques antes de o botão travar mandariam o formulário duas vezes.
+  const enviando = useRef(false);
+  useEffect(() => {
+    if (!pendente) enviando.current = false;
+  }, [pendente]);
 
   useEffect(() => {
     const form = ref.current;
@@ -38,7 +43,15 @@ export function Formulario({
   }, [estado, limparAoSalvar]);
 
   return (
-    <form ref={ref} action={despachar} className={className ?? "form"}>
+    <form
+      ref={ref}
+      action={despachar}
+      className={className ?? "form"}
+      onSubmit={(e) => {
+        if (enviando.current) e.preventDefault();
+        enviando.current = true;
+      }}
+    >
       {children}
       {estado.erro && (
         <p className="aviso erro" role="alert">

@@ -27,3 +27,8 @@ export function normalizarEmail(valor: string): string | null | undefined {
   if (!limpo) return null;
   return EMAIL.test(limpo) && limpo.length <= 254 ? limpo : undefined;
 }
+
+/** Padrão LIKE para nome: "joao silva" também acha "João da Silva". Curingas digitados viram texto. */
+export function padraoDeNome(termo: string): string {
+  return `%${normalizarBusca(termo).split(" ").map(escaparLike).join("%")}%`;
+}

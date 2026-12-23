@@ -8,7 +8,7 @@ As decisões e o porquê de cada uma estão em `docs/desenho-v1.md`. Aqui fica o
 |---|---|
 | `app/` | Telas e rotas do Next.js 16 (App Router). `app/(app)/` são as telas internas; `app/(entrada)/` login e primeiro acesso; `app/api/` rotas de máquina |
 | `app/_componentes/` | Componentes de tela reaproveitados (formulário, linha do tempo, campos personalizados) |
-| `lib/` | Regra pura: telefone, dinheiro, CSV, campos, kanban, agenda, painel, papéis, erros; `lib/meta/` (assinatura, leitura e abertura do cadastro), `lib/whatsapp/` (leitura do evento), `lib/sdr/` (montagem, conferência, gasto), `lib/follow-up/` (janela, cadência, textos), `lib/automacoes/` (eventos, condições, trava contra laço, etiquetas), `lib/webhooks/` (anti-SSRF), `lib/api/` (formato da chave), `lib/entrada.ts` (lead do link) |
+| `lib/` | Regra pura: telefone, dinheiro, CSV, campos, kanban, agenda, painel, papéis, erros; `lib/meta/` (assinatura, leitura e abertura do cadastro), `lib/whatsapp/` (leitura do evento), `lib/sdr/` (montagem, conferência, gasto), `lib/follow-up/` (janela, cadência, textos), `lib/quadro/` (filtros, contas da coluna na tela, desenho do funil), `lib/automacoes/` (eventos, condições, trava contra laço, etiquetas), `lib/webhooks/` (anti-SSRF), `lib/api/` (formato da chave), `lib/entrada.ts` (lead do link) |
 | `server/` | Tudo que faz I/O. `server/meta/` (Graph, páginas e processamento de cadastros), `server/crm/` (dados de negócio), `server/auth/` (login, convites), `server/db/` (conexão, migração, isolamento), `server/fila/` (tarefas agendadas), `server/whatsapp/` (Evolution, entrada, envio, caixa), `server/sdr/` (motor e provedores de IA), `server/follow-up/` (motor e configuração), `server/eventos/` (emissão, retrato e distribuição de eventos), `server/automacoes/` (execução, ações, varredura), `server/webhooks/` (entrega assinada, anti-SSRF), `server/api/` (API v1), `server/entrada/` (link de entrada), `server/http/` (corpo com teto, limite por minuto) |
 | `db/migrations/` | SQL oficial, em ordem |
 | `custom/` | O que é de quem instala (migrações 9000+ e o que mais quiser) |
@@ -25,6 +25,19 @@ As decisões e o porquê de cada uma estão em `docs/desenho-v1.md`. Aqui fica o
 4. `comEspaco()` abre a transação com o papel `open_crm_app` e o espaço gravado: o RLS do Postgres filtra tudo.
 5. O retorno é um `Resultado`. Se for falha, a transação é desfeita e a tela mostra a mensagem do código
    (`lib/erros.ts`). Erro inesperado vira `falha_interna` na tela e pilha completa no log.
+
+## Kanban, busca e atualização da tela
+
+- **Uma busca só** (`server/crm/busca.ts`), usada pelo Kanban, pela caixa de entrada e pelos seletores. **Um filtro só**
+  (`server/crm/filtro-do-quadro.ts`), usado pelos cartões, pelos totais e pela saúde do funil: os números sempre batem.
+- **O quadro pagina por coluna** (`server/crm/quadro.ts`), com cursor pela posição, que não pula nem repete quando alguém
+  move um cartão no meio. Por isso quem chega sem lugar pedido entra no topo (`server/crm/posicao.ts`): no fim, ficaria
+  atrás do "Carregar mais".
+- **A tela pergunta "mudou algo?"** (`server/versao.ts`) a cada 8 s e só recarrega se a resposta mudou. Aba escondida não
+  pergunta. No meio de um arrasto ou com um diálogo aberto, a atualização espera.
+- **Filtro mora no endereço e muda só por `router.replace`** (`app/_componentes/useBuscaNaUrl.ts`). Trocar o `?` com
+  `history.replaceState` e chamar `router.refresh()` faz o Next recarregar a página inteira de vez em quando. O que o
+  servidor não lê (a conversa aberta ao lado) fica depois do `#`.
 
 ## Caminho de uma mensagem de WhatsApp
 

@@ -13,7 +13,7 @@ import { normalizarBusca } from "@/lib/texto";
 import type { Trx } from "@/server/db/contexto";
 import { analisar, type Ctx, rodar } from "./base";
 import { lerDefinicoes, paraDefinicao } from "./campos";
-import { fimDaColuna } from "./negocios";
+import { fimDaColuna } from "./posicao";
 
 // Importação de planilha. Toda a planilha roda numa transação: ou entram todas as linhas válidas, ou,
 // se algo inesperado quebrar, nada entra. Linha inválida não derruba as outras: vira item do relatório.

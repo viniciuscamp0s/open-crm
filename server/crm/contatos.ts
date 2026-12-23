@@ -1,8 +1,10 @@
 import "server-only";
+import { sql } from "kysely";
 import { z } from "zod";
 import { etiquetasNovas, lerEtiquetas } from "@/lib/automacoes/etiquetas";
 import { falha, ok, type Resultado } from "@/lib/resultado";
-import { escaparLike, normalizarBusca } from "@/lib/texto";
+import { numerosDaBusca } from "@/lib/telefone";
+import { escaparLike, normalizarBusca, padraoDeNome } from "@/lib/texto";
 import type { Trx } from "@/server/db/contexto";
 import type { Contato } from "@/server/db/tipos";
 import { analisar, type Ctx, rodar } from "./base";
@@ -137,13 +139,11 @@ export function listarContatos(
       .where("c.workspace_id", "=", ctx.workspaceId);
     const t = termo.trim();
     if (t) {
-      const nome = `%${escaparLike(normalizarBusca(t))}%`;
-      const digitos = t.replace(/\D/g, "");
       q = q.where((eb) =>
         eb.or([
-          eb("c.nome_busca", "like", nome),
+          eb("c.nome_busca", "like", padraoDeNome(t)),
           eb("c.email", "like", `%${escaparLike(t.toLowerCase())}%`),
-          ...(digitos.length >= 4 ? [eb("c.telefone", "like", `%${digitos}%`)] : []),
+          ...numerosDaBusca(t).map((n) => eb("c.telefone", "like", `%${n}%`)),
         ]),
       );
     }
@@ -244,11 +244,67 @@ export function excluirContato(ctx: Ctx, id: unknown): Promise<Resultado<null>> 
   });
 }
 
-/** Opções curtas para os seletores (negócio → contato). */
+const pedidoEtiquetas = z.object({ contatoId: uuid, etiquetas: z.array(z.string().max(100)).max(50) });
+
+/** Troca só as etiquetas do contato (cartão do Kanban); nenhum outro campo muda. */
+export function definirEtiquetas(ctx: Ctx, entrada: unknown): Promise<Resultado<{ etiquetas: string[] }>> {
+  return rodar(ctx, "trabalhar", "contatos.etiquetas", async (trx) => {
+    const v = analisar(pedidoEtiquetas, entrada);
+    if (!v.ok) return v.resultado;
+    const { contatoId } = v.data;
+    const etiquetas = lerEtiquetas(v.data.etiquetas);
+    const antes = await trx
+      .selectFrom("contatos")
+      .select("etiquetas")
+      .where("workspace_id", "=", ctx.workspaceId)
+      .where("id", "=", contatoId)
+      .forUpdate()
+      .executeTakeFirst();
+    if (!antes) return falha("nao_encontrado");
+    await trx
+      .updateTable("contatos")
+      .set({ etiquetas })
+      .where("workspace_id", "=", ctx.workspaceId)
+      .where("id", "=", contatoId)
+      .execute();
+    await registrarEtiquetasNovas(trx, ctx, contatoId, antes.etiquetas, etiquetas);
+    return ok({ etiquetas });
+  });
+}
+
+/** Etiquetas e origens que existem no espaço, para os filtros. */
+export async function valoresDosContatos(
+  trx: Trx,
+  ws: string,
+): Promise<{ etiquetas: string[]; origens: string[] }> {
+  const { rows } = await sql<{ tipo: string; valor: string }>`
+    (select distinct 'etiqueta' as tipo, unnest(etiquetas) as valor from contatos where workspace_id = ${ws} order by valor limit 200)
+    union all
+    (select distinct 'origem', origem from contatos where workspace_id = ${ws} and origem is not null order by origem limit 200)`.execute(
+    trx,
+  );
+  const de = (tipo: string) => rows.filter((r) => r.tipo === tipo).map((r) => r.valor);
+  return { etiquetas: de("etiqueta"), origens: de("origem") };
+}
+
+export function listarEtiquetas(ctx: Ctx): Promise<Resultado<string[]>> {
+  return rodar(ctx, "trabalhar", "contatos.valores", async (trx) =>
+    ok((await valoresDosContatos(trx, ctx.workspaceId)).etiquetas),
+  );
+}
+
+/** Opções curtas para o seletor de contato, por nome ou telefone. */
 export function opcoesDeContato(ctx: Ctx, termo = ""): Promise<Resultado<{ id: string; nome: string }[]>> {
   return rodar(ctx, "trabalhar", "contatos.opcoes", async (trx) => {
     let q = trx.selectFrom("contatos").select(["id", "nome"]).where("workspace_id", "=", ctx.workspaceId);
-    if (termo.trim()) q = q.where("nome_busca", "like", `%${escaparLike(normalizarBusca(termo))}%`);
-    return ok(await q.orderBy("nome_busca").limit(200).execute());
+    const t = String(termo).slice(0, 100).trim();
+    if (t)
+      q = q.where((eb) =>
+        eb.or([
+          eb("nome_busca", "like", padraoDeNome(t)),
+          ...numerosDaBusca(t).map((n) => eb("telefone", "like", `%${n}%`)),
+        ]),
+      );
+    return ok(await q.orderBy("nome_busca").orderBy("id").limit(20).execute());
   });
 }

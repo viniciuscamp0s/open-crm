@@ -57,18 +57,6 @@ export async function acaoSalvarNegocio(_: EstadoForm, dados: FormData): Promise
   return paraEstado(r);
 }
 
-/** Chamada pelo kanban ao soltar um cartão (sem formulário). */
-export async function acaoMoverNegocio(entrada: {
-  id: string;
-  etapaId: string;
-  indice?: number;
-}): Promise<EstadoForm> {
-  const { ctx } = await sessaoAtual();
-  const r = await moverNegocio(ctx, entrada);
-  revalidatePath("/negocios");
-  return paraEstado(r);
-}
-
 export async function acaoFecharNegocio(_: EstadoForm, dados: FormData): Promise<EstadoForm> {
   const { ctx } = await sessaoAtual();
   const f = lerForm(dados);

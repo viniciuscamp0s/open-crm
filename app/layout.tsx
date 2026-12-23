@@ -4,6 +4,7 @@ import { corDoTextoSobre, MARCA_PADRAO, type Marca } from "@/lib/marca";
 import { marcaAtual } from "@/server/instalacao";
 import { log } from "@/server/log";
 import "./globals.css";
+import "./kanban.css";
 
 // A marca vem do banco a cada requisição (muda na tela de configurações, sem rebuild).
 export const dynamic = "force-dynamic";

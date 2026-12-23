@@ -149,13 +149,18 @@ export function excluirEmpresa(ctx: Ctx, id: unknown): Promise<Resultado<null>> 
   });
 }
 
-export function opcoesDeEmpresa(ctx: Ctx): Promise<Resultado<{ id: string; nome: string }[]>> {
+/** `atual` entra sempre, mesmo além do limite: sem ela na lista, salvar a ficha soltaria a empresa. */
+export function opcoesDeEmpresa(
+  ctx: Ctx,
+  atual: string | null = null,
+): Promise<Resultado<{ id: string; nome: string }[]>> {
   return rodar(ctx, "trabalhar", "empresas.opcoes", async (trx) =>
     ok(
       await trx
         .selectFrom("empresas")
         .select(["id", "nome"])
         .where("workspace_id", "=", ctx.workspaceId)
+        .orderBy((eb) => eb.case().when("id", "=", atual).then(0).else(1).end())
         .orderBy("nome_busca")
         .limit(500)
         .execute(),

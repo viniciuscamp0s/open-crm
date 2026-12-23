@@ -6,7 +6,7 @@ cada empresa totalmente separados. Sem mensalidade, sem telemetria, licença MIT
 
 Criado por [viniciuscamp0s_](https://github.com/viniciuscamp0s).
 
-> **Estado:** versão 0.2.0. Tudo o que está listado abaixo está pronto e coberto por testes automáticos.
+> **Estado:** versão 0.3.0. Tudo o que está listado abaixo está pronto e coberto por testes automáticos.
 
 ## O que faz
 
@@ -14,7 +14,12 @@ Criado por [viniciuscamp0s_](https://github.com/viniciuscamp0s).
   (isolamento no banco, conferido por teste a cada mudança). Papéis dono, admin e membro; convite por link.
 - **Contatos e empresas** com linha do tempo, etiquetas e busca por nome (sem acento), telefone e e-mail.
 - **Negócios** com valor em R$, responsável, previsão de fechamento, ganho ou perdido com motivo.
-- **Vários funis** com etapas editáveis (nome, cor, ordem, prazo em dias, probabilidade) e kanban com arrastar.
+- **Vários funis** com etapas editáveis (nome, cor, ordem, prazo em dias, probabilidade).
+- **Kanban para muitos leads:** cada coluna traz 30 cartões e carrega mais; total e soma saem do banco. O cartão mostra
+  telefone, prévia da conversa, etiquetas e quem atende, com atalhos para conversa, etapa e etiqueta. A conversa abre ao
+  lado do quadro, e um resumo do funil recolhível fica em cima. Dá para soltar o cartão no fundo de qualquer coluna.
+- **Busca e filtros:** nome sem acento, telefone (com ou sem o 9), título do negócio e texto das mensagens, no Kanban e
+  na caixa de entrada; filtros por responsável, etiqueta, origem, atendimento, situação e período, somados.
 - **Campos personalizados** (texto, número, moeda, data, seleção, sim/não, telefone, e-mail), obrigatórios por etapa.
 - **Tarefas e agenda:** atrasadas, hoje, próximas; minhas ou de todos.
 - **Planilhas:** importar CSV com mapeamento de colunas e relatório por linha; exportar CSV.

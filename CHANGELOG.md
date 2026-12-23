@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.3.0 - 2026-12-23
+
+Kanban, busca e desempenho. Migração 0009: só índices e funções, nenhum dado muda.
+
+**Novo**
+
+- Busca única no Kanban e na caixa de entrada: nome sem acento, telefone com ou sem o 9, e-mail, empresa, título do
+  negócio e texto das mensagens, na base inteira (`server/crm/busca.ts`).
+- Kanban com 30 cartões por coluna e "Carregar mais"; total e soma contados no banco. Lead novo entra no topo da coluna.
+- Cartão com telefone, prévia da conversa, etiquetas, quem atende e três atalhos: conversa, etapa e etiqueta.
+- Conversa ao lado do Kanban, com rascunho guardado e mensagens anteriores.
+- Saúde do funil em cima do Kanban, recolhível: funil agora, avanço por etapa, perdas e quem espera a equipe.
+- Filtros que se somam (responsável, etiqueta, origem, atendimento, situação, período) e ficam no endereço.
+- Caixa de entrada paginada, com filtros, etapa do negócio e etiquetas na linha.
+- `docs/portar-para-outro-crm.md`: como levar cada comportamento a um CRM de outra base.
+
+**Corrigido**
+
+- Não dava para soltar o cartão no fundo de uma coluna curta ao lado de uma comprida.
+- Kanban com mais de 200 negócios numa etapa mostrava só 200, sem jeito de ver o resto.
+- Salvar um negócio cujo contato (além dos 200 primeiros) ou empresa (além das 500 primeiras) não estava na lista
+  soltava o vínculo.
+- Dois cliques no mesmo instante mandavam o formulário duas vezes.
+- A tela recarregava tudo a cada poucos segundos; agora pergunta se mudou e só então atualiza.
+- No celular, a barra de navegação alargava todas as telas; alvos de toque passaram a 44 px.
+
 ## 0.2.0 - 2026-12-17
 
 - Cadastro de formulário da Meta cria contato e negócio, abre a conversa no WhatsApp com mensagens prontas e segue com SDR e follow-up, com assinatura, isolamento, ritmo e freio contra falhas.

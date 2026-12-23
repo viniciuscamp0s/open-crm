@@ -61,6 +61,23 @@ describe("fila no banco", () => {
 });
 
 describe("migrações", () => {
+  it("aplica busca sem pg_trgm e mantém a normalização disponível", async () => {
+    const pglite = new PGlite();
+    try {
+      await aplicarMigracoes(executorPglite(pglite), await lerMigracoes(process.cwd()));
+      const extensao = await pglite.query<{ instalada: boolean }>(
+        "select exists (select 1 from pg_extension where extname = 'pg_trgm') as instalada",
+      );
+      const normalizada = await pglite.query<{ busca: string }>(
+        "select open_crm_normalizar_busca('  JOÃO  da Sílva ') as busca",
+      );
+      expect(extensao.rows[0]?.instalada).toBe(false);
+      expect(normalizada.rows[0]?.busca).toBe("joao da silva");
+    } finally {
+      await pglite.close();
+    }
+  });
+
   it("migração já aplicada e editada depois é recusada com o nome do arquivo", async () => {
     const pglite = new PGlite();
     try {

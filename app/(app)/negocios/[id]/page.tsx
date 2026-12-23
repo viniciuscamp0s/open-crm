@@ -4,27 +4,27 @@ import { Atividades } from "@/app/_componentes/Atividades";
 import { EntradasDeCampos } from "@/app/_componentes/CamposPersonalizados";
 import { Formulario } from "@/app/_componentes/Formulario";
 import { BotaoExcluir } from "@/app/_componentes/Paginacao";
+import { SeletorDeContato } from "@/app/_componentes/SeletorDeContato";
 import { exigir, fuso } from "@/app/_dados";
 import { formatarDataHora } from "@/lib/agenda";
 import { centavosParaCampo, formatarReais } from "@/lib/dinheiro";
 import { sessaoAtual } from "@/server/auth/sessao";
 import { chavesObrigatoriasDaEtapa, listarCampos } from "@/server/crm/campos";
-import { opcoesDeContato } from "@/server/crm/contatos";
 import { opcoesDeEmpresa } from "@/server/crm/empresas";
 import { listarFunis } from "@/server/crm/funis";
 import { obterNegocio } from "@/server/crm/negocios";
 import { listarMembros } from "@/server/espacos";
 import { acaoExcluir, acaoFecharNegocio, acaoMoverPelaPagina, acaoSalvarNegocio } from "../../actions";
+import { acaoBuscarContatos } from "../actions";
 
 export const metadata: Metadata = { title: "Negócio" };
 
 export default async function PaginaNegocio(props: PageProps<"/negocios/[id]">) {
   const { id } = await props.params;
   const { ctx } = await sessaoAtual();
-  const { negocio, etapa, eventos } = exigir(await obterNegocio(ctx, id));
-  const [contatos, empresas, membros, funis, campos] = await Promise.all([
-    opcoesDeContato(ctx).then(exigir),
-    opcoesDeEmpresa(ctx).then(exigir),
+  const { negocio, etapa, contato, eventos } = exigir(await obterNegocio(ctx, id));
+  const [empresas, membros, funis, campos] = await Promise.all([
+    opcoesDeEmpresa(ctx, negocio.empresa_id).then(exigir),
     listarMembros(ctx).then(exigir),
     listarFunis(ctx).then(exigir),
     listarCampos(ctx, "negocio").then(exigir),
@@ -117,17 +117,7 @@ export default async function PaginaNegocio(props: PageProps<"/negocios/[id]">) 
                     defaultValue={centavosParaCampo(negocio.valor_centavos)}
                   />
                 </label>
-                <label>
-                  Contato
-                  <select name="contatoId" defaultValue={negocio.contato_id ?? ""}>
-                    <option value="">—</option>
-                    {contatos.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.nome}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <SeletorDeContato buscar={acaoBuscarContatos} inicial={contato} />
                 <label>
                   Empresa
                   <select name="empresaId" defaultValue={negocio.empresa_id ?? ""}>

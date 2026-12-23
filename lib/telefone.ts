@@ -40,3 +40,22 @@ export function formatarTelefone(digitos: string | null | undefined): string {
   if (br) return `+55 (${br[1]}) ${br[2]}-${br[3]}`;
   return `+${digitos}`;
 }
+
+/**
+ * Números que um termo de busca pode significar, para procurar como pedaço ("4321", "(11) 8888-7777").
+ * Só quando o termo é um número (letra no meio não é telefone) com 3 dígitos ou mais. O celular pode estar
+ * guardado com ou sem o 9 (o WhatsApp ainda usa endereços antigos): os dois formatos entram.
+ */
+export function numerosDaBusca(termo: string): string[] {
+  if (!/^[\d\s()+.-]+$/.test(termo)) return [];
+  const digitos = termo.replace(/\D/g, "");
+  if (digitos.length < 3) return [];
+  const numeros = new Set([digitos]);
+  const completo = normalizarTelefone(termo);
+  if (completo) {
+    numeros.add(completo);
+    const celular = /^(55\d{2})9(\d{8})$/.exec(completo);
+    if (celular) numeros.add(`${celular[1]}${celular[2]}`);
+  }
+  return [...numeros];
+}

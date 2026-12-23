@@ -57,8 +57,9 @@ function criarDbPglite(pasta: string): Db {
     dialect: new PostgresDialect({
       pool: async () => {
         const { PGlite } = await import("@electric-sql/pglite");
+        const { pg_trgm } = await import("@electric-sql/pglite/contrib/pg_trgm");
         await mkdir(path.dirname(pasta), { recursive: true });
-        const pglite = new PGlite(pasta, { parsers: CONVERSORES_PGLITE });
+        const pglite = new PGlite(pasta, { parsers: CONVERSORES_PGLITE, extensions: { pg_trgm } });
         await aplicarMigracoes(executorPglite(pglite), await lerMigracoes());
         return criarPoolPglite(pglite);
       },

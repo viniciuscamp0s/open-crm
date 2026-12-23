@@ -16,6 +16,7 @@ não existe zona proibida. O que existe são regras que mantêm o sistema seguro
 | Erros | `docs/erros.md` | Código novo entra em `lib/erros.ts` e em `docs/erros.md` juntos |
 | Observabilidade | `docs/observabilidade.md` | Nunca segredo nem dado pessoal em `msg` de log |
 | Instalação e deploy | `docs/deploy.md` | Variável nova entra em `lib/ambiente.ts` e no `.env.example` |
+| Levar melhorias a outro CRM | `docs/portar-para-outro-crm.md` | Portar o comportamento, nunca copiar arquivo por cima |
 | Personalização | `docs/personalizacao.md` | Mudança de quem instala mora em `custom/` |
 | WhatsApp | `docs/canais.md` | Só `server/whatsapp/evolution.ts` fala com a Evolution; grupo e lista nunca |
 | Agente SDR | `docs/sdr.md` | Chamada à IA nunca dentro de transação; preço e link só da base |
@@ -109,7 +110,8 @@ Os mesmos portões rodam no CI (`.github/workflows/ci.yml`) e no gancho local `.
 | Quem pode o quê | `lib/papeis.ts` |
 | Login, convite, primeiro acesso | `server/auth/` |
 | Uma tela | `app/(app)/<tela>/page.tsx` e o `actions.ts` ao lado |
-| Cores e componentes visuais | `app/globals.css` |
+| Cores e componentes visuais | `app/globals.css` (Kanban, chat e filtros: `app/kanban.css`) |
+| Kanban: cartões, busca, filtros, saúde do funil | `server/crm/quadro.ts`, `server/crm/busca.ts`, `server/crm/filtro-do-quadro.ts`, `server/crm/saude.ts` e `lib/quadro/` |
 | Tarefa agendada | `server/fila/fila.ts` (`enfileirar`) e `server/tarefas-agendadas.ts` (registro dos tipos) |
 | WhatsApp, caixa de entrada | `server/whatsapp/` e `lib/whatsapp/evento.ts` |
 | SDR (IA) | `server/sdr/` e `lib/sdr/` |

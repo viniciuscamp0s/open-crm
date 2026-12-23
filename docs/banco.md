@@ -79,6 +79,17 @@ eventos com 30 dias (os de varredura, 400), entregas com 30, execuções com 90,
 | `meta_cadastros` | `leadgen_id` | Só ids, horas e estado; nunca guarda nome, telefone, e-mail nem resposta |
 | `respostas_formulario` | resposta recebida | Dado pessoal preso ao contato por chave composta e apagado com ele |
 
+## Busca e desempenho (migração 0009)
+
+- **Índices trigrama** (`pg_trgm`) em nome, telefone, e-mail, título e texto da mensagem, para `like '%termo%'`. Se o
+  servidor não permitir a extensão, a migração segue sem ela: a busca acha o mesmo, só que mais devagar.
+- **Funções `open_crm_buscar_contatos` e `open_crm_buscar_negocios`.** Com RLS, o Postgres não usa índice em `like` (o
+  operador não é `leakproof`). As duas são `security definer`, filtram o espaço da transação em cada consulta, devolvem
+  só ids, têm `search_path` fixo e só o papel do app as executa. Sem espaço na transação, não devolvem nada.
+- **Índices de cursor** do quadro, da caixa e das mensagens substituem os três antigos, que não cobriam o desempate.
+- **Base já grande:** a 0009 cria os índices dentro da migração, e escrever nessas tabelas espera enquanto isso. Suba fora
+  do horário de movimento.
+
 ## Migrações
 
 - Arquivo `NNNN_descricao.sql`, SQL puro, com um comentário no topo dizendo o porquê.

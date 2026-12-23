@@ -82,8 +82,9 @@ OPEN-CRM nunca escreve nessa pasta. A marca (nome, logo, cor) muda na tela de co
 ## Decisões de UI
 
 Sem biblioteca de componentes: um arquivo de tokens (`app/globals.css`) com modo claro e escuro, e componentes simples
-em `app/_componentes/`. O kanban arrasta com o mouse e tem, em cada cartão, um seletor "mover para" que serve ao toque
-e ao teclado.
+em `app/_componentes/`. O kanban arrasta com o mouse e tem, em cada cartão, um seletor de etapa que serve ao toque
+e ao teclado. Quem rola é o quadro, nos dois sentidos, e todas as colunas têm a altura da mais comprida
+(`app/kanban.css`): dá para soltar no fundo de uma coluna curta.
 
 ## WhatsApp, SDR e follow-up (etapa 2)
 
