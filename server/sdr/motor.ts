@@ -2,7 +2,15 @@ import "server-only";
 import { diaNoFuso } from "@/lib/sdr/gasto";
 import { conferirResposta } from "@/lib/sdr/conferencia";
 import { conferirEstilo, limparPontuacao, ultimaPerguntaNossa } from "@/lib/sdr/estilo";
-import { blocoDoCadastro, blocoDoContato, historicoParaIA, LIMITE_HISTORICO, montarSistema } from "@/lib/sdr/prompt";
+import { PERGUNTA_DO_PRAZO, perguntouPrazo } from "@/lib/sdr/prazo";
+import {
+  blocoDoCadastro,
+  blocoDoContato,
+  dadoDeTerceiro,
+  historicoParaIA,
+  LIMITE_HISTORICO,
+  montarSistema,
+} from "@/lib/sdr/prompt";
 import { decifrar } from "@/server/cifra";
 import { comEspaco, type Trx } from "@/server/db/contexto";
 import type { ProvedorIA } from "@/server/db/tipos";
@@ -12,6 +20,7 @@ import { log } from "@/server/log";
 import { despachar, prepararSaida } from "@/server/whatsapp/envio";
 import { type EstadoDaRodada, ferramentasDoSdr, passarParaHumano } from "./ferramentas";
 import { conversar, ErroDoProvedor, type RespostaIA } from "./ia";
+import { agendarSilencioDoPrazo } from "./prazo";
 
 // Motor do SDR (docs/sdr.md): uma tarefa da fila por mensagem recebida. Nenhuma transação fica aberta
 // enquanto a IA pensa. Passos:
@@ -223,7 +232,14 @@ export async function responder(workspaceId: string, mensagemId: string, relogio
     return "sem_chave";
   }
 
-  const estado: EstadoDaRodada = { passouParaHumano: false };
+  const nossos = c.turnos.filter((t) => t.papel === "atendente");
+  const estado: EstadoDaRodada = {
+    passouParaHumano: false,
+    faltaPrazo: false,
+    jaPerguntouPrazo: nossos.some((t) => perguntouPrazo(t.texto)),
+  };
+  // O contato está respondendo à pergunta do prazo: qualquer resposta libera o encaminhamento.
+  const respondeuPrazo = perguntouPrazo(nossos.at(-1)?.texto ?? "");
   const ferramentas = ferramentasDoSdr(workspaceId, c.contatoId, c.conversaId, estado, relogio);
   const pedir = async (correcao: string) => {
     try {
@@ -262,8 +278,10 @@ export async function responder(workspaceId: string, mensagemId: string, relogio
     ];
     return { erros, foraDaBase };
   };
-  let texto = r.texto ? limparPontuacao(r.texto) : r.texto;
-  if (texto) {
+  // Encaminhamento barrado por falta do prazo: sai a pergunta exata, escrita por nós (nada a conferir).
+  const barrado = () => estado.faltaPrazo && !estado.passouParaHumano;
+  let texto = barrado() ? PERGUNTA_DO_PRAZO : r.texto ? limparPontuacao(r.texto) : r.texto;
+  if (texto && !barrado()) {
     const primeira = conferir(texto);
     if (primeira.erros.length) {
       r = await pedir(
@@ -281,6 +299,14 @@ export async function responder(workspaceId: string, mensagemId: string, relogio
       }
     }
   }
+  if (barrado()) texto = PERGUNTA_DO_PRAZO; // a barreira também pode ter vindo na segunda tentativa
+  if (respondeuPrazo && !estado.passouParaHumano) {
+    const vez = await comEspaco({ workspaceId, userId: null }, (trx) => vezDoSdr(trx, workspaceId, mensagemId));
+    if (!vez.ok) return "nao_e_a_vez";
+    const fala = dadoDeTerceiro(c.turnos.at(-1)?.texto ?? "", 200);
+    await passarParaHumano(workspaceId, c.contatoId, c.conversaId, `Contato respondeu quando pretende começar: ${fala}`, relogio());
+    estado.passouParaHumano = true;
+  }
   if (!texto) return estado.passouParaHumano ? "humano" : "sem_resposta";
 
   const saida = await comEspaco({ workspaceId, userId: null }, async (trx) => {
@@ -289,7 +315,10 @@ export async function responder(workspaceId: string, mensagemId: string, relogio
     if (!vez.ok && !estado.passouParaHumano) return null;
     const agora = relogio();
     const id = await prepararSaida(trx, workspaceId, c.conversaId, texto, "sdr", agora);
-    if (!estado.passouParaHumano) await reiniciarFollowUp(trx, workspaceId, c.conversaId, agora);
+    if (!estado.passouParaHumano) {
+      await reiniciarFollowUp(trx, workspaceId, c.conversaId, agora);
+      if (perguntouPrazo(texto)) await agendarSilencioDoPrazo(trx, workspaceId, c.conversaId, id, agora);
+    }
     return id;
   });
   if (!saida) return "nao_e_a_vez";

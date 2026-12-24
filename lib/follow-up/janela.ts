@@ -69,22 +69,22 @@ function deLocal(ano: number, mes: number, dia: number, minutos: number, fuso: s
   return palpite;
 }
 
-export function dentroDaJanela(instante: Date, fuso: string): boolean {
+export function dentroDaJanela(instante: Date, fuso: string, janela = JANELA): boolean {
   const l = local(instante, fuso);
-  const faixa = JANELA[l.diaSemana];
+  const faixa = janela[l.diaSemana];
   const minutos = l.hora * 60 + l.minuto;
   return !!faixa && minutos >= faixa.inicioMin && minutos < faixa.fimMin;
 }
 
 /** O próprio instante, se estiver na janela; senão, o começo da próxima faixa permitida. */
-export function proximoHorarioPermitido(instante: Date, fuso: string): Date {
-  if (dentroDaJanela(instante, fuso)) return instante;
+export function proximoHorarioPermitido(instante: Date, fuso: string, janela = JANELA): Date {
+  if (dentroDaJanela(instante, fuso, janela)) return instante;
   const hoje = local(instante, fuso);
   const minutosAgora = hoje.hora * 60 + hoje.minuto;
   for (let d = 0; d <= 7; d++) {
     // Data do calendário d dias depois (meio-dia UTC evita virar o dia por causa do fuso).
     const dia = new Date(Date.UTC(hoje.ano, hoje.mes - 1, hoje.dia + d, 12));
-    const faixa = JANELA[dia.getUTCDay()];
+    const faixa = janela[dia.getUTCDay()];
     if (!faixa) continue;
     if (d === 0 && minutosAgora >= faixa.inicioMin) continue; // hoje já passou (ou está depois do fim)
     return deLocal(dia.getUTCFullYear(), dia.getUTCMonth() + 1, dia.getUTCDate(), faixa.inicioMin, fuso);

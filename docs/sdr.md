@@ -33,6 +33,24 @@ corte pelo que o contato disse. Sem o valor, o follow-up segue como sempre. Sem 
 Isto é regra de prompt, não trava de código. Se encaminhar sem o valor custar caro no seu negócio, some uma checagem em
 `server/sdr/ferramentas.ts` (`passar_para_humano`) que recuse o encaminhamento qualificado sem o valor dito.
 
+### A última pergunta: quando pretende começar
+
+Antes de encaminhar um contato pronto para seguir (proposta, orçamento, visita, compra), o SDR pergunta uma vez
+"Pra finalizar, quando você pretende começar?". Quem responde este mês ou o próximo tem interesse real, e a equipe lê
+isso no motivo da tarefa. As travas são de código:
+
+| Trava | Como funciona |
+|---|---|
+| Não passa sem perguntar | `passar_para_humano` com `qualificado` e sem `prazo` não encaminha: sai a pergunta exata, escrita pelo sistema, sem depender do que a IA escreveu |
+| Uma vez só | Se a conversa já tem a pergunta (mesmo parafraseada), ou o contato já disse o prazo, não se pergunta |
+| Qualquer resposta serve | A resposta seguinte encaminha, mesmo que a IA esqueça a ferramenta |
+| Silêncio | 2 horas sem resposta, o contato vai para a equipe sozinho e **não recebe nada**. Só de segunda a sábado, das 08h às 20h; fora disso espera. Depois de 48 horas, ou se o contato ou alguém da equipe escreveu, não faz nada |
+| Nunca é barrado | Pedido de pessoa, suporte, reclamação, desconto, indicação e assunto fora da base (`qualificado` falso) |
+
+O porquê da saída por silêncio: numa medição real, 105 de 336 contatos (31%) que chegaram a orçamento não escreveram
+mais nada depois. Uma pergunta nova no fim do funil não pode virar mais um lugar onde o contato se perde. A frase, os
+tempos e o horário estão em `lib/sdr/prazo.ts`.
+
 ## Provedor e modelo
 
 | Provedor | Modelo padrão | Como chama |
@@ -73,7 +91,7 @@ Presas ao espaço e ao contato da conversa (`server/sdr/ferramentas.ts`); toda e
 | `salvar_contato` | Grava nome e e-mail que o contato disse |
 | `criar_tarefa` | Cria tarefa para a equipe sobre o contato (retorno, visita, ligação), com prazo opcional |
 | `consultar_negocios` | Lê os negócios do contato (título, etapa, valor, situação) |
-| `passar_para_humano` | Passa para a equipe: o SDR e o follow-up param, e nasce uma tarefa com o motivo |
+| `passar_para_humano` | Passa para a equipe: o SDR e o follow-up param, e nasce uma tarefa com o motivo. Recebe `qualificado` e `prazo`; qualificado sem prazo, antes de a pergunta ser feita, não passa |
 
 ## Conferência (preço, link e estilo)
 

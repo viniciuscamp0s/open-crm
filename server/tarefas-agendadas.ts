@@ -11,6 +11,7 @@ import { executarToque } from "@/server/follow-up/motor";
 import { processarCadastro } from "@/server/meta/processar";
 import { TIPO_META_CADASTRO } from "@/server/meta/receber";
 import { responder } from "@/server/sdr/motor";
+import { executarSilencioDoPrazo, TIPO_PRAZO } from "@/server/sdr/prazo";
 import { entregar, TIPO_ENTREGAR } from "@/server/webhooks/entrega";
 import { TIPO_SDR } from "@/server/whatsapp/entrada";
 
@@ -21,6 +22,10 @@ export function registrarTarefasAgendadas(): void {
     const mensagemId = t.dados.mensagemId;
     if (!t.workspaceId || typeof mensagemId !== "string") throw new ErroDefinitivo("sdr_sem_dados");
     await responder(t.workspaceId, mensagemId);
+  });
+  registrarTipo(TIPO_PRAZO, async (t) => {
+    if (!t.workspaceId) throw new ErroDefinitivo("prazo_sem_espaco");
+    await executarSilencioDoPrazo(t.workspaceId, t.dados);
   });
   registrarTipo(TIPO_TOQUE, async (t) => {
     if (!t.workspaceId) throw new ErroDefinitivo("toque_sem_espaco");

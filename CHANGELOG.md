@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-24
+
+SDR: a última pergunta antes de encaminhar. Sem migração e sem mudança de configuração.
+
+- Antes de passar um contato qualificado à equipe, o SDR pergunta uma vez quando ele pretende começar. A trava é de
+  código: sem prazo e sem a pergunta feita, o encaminhamento vira a pergunta.
+- Qualquer resposta encaminha. Sem resposta em 2 horas, o contato vai para a equipe sem receber mensagem (segunda a
+  sábado, 08h às 20h, até 48 horas).
+- Pedido de pessoa, suporte, reclamação e desconto seguem direto, como antes (`docs/sdr.md`, "A última pergunta").
+
 ## 0.3.0 - 2026-12-23
 
 Kanban, busca e desempenho. Migração 0009: só índices e funções, nenhum dado muda.

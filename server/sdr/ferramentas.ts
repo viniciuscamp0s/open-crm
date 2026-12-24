@@ -2,6 +2,8 @@ import "server-only";
 import { z } from "zod";
 import { deCampoDataHora } from "@/lib/agenda";
 import { formatarReais } from "@/lib/dinheiro";
+import { PERGUNTA_DO_PRAZO } from "@/lib/sdr/prazo";
+import { dadoDeTerceiro } from "@/lib/sdr/prompt";
 import { normalizarBusca, normalizarEmail } from "@/lib/texto";
 import { registrarEvento } from "@/server/crm/linha-do-tempo";
 import { comEspaco } from "@/server/db/contexto";
@@ -12,7 +14,13 @@ import type { Ferramenta } from "./ia";
 // em outro contato. Toda entrada passa por Zod (a IA também é borda). Cada uma devolve um texto curto
 // que volta para a IA.
 
-export type EstadoDaRodada = { passouParaHumano: boolean };
+export type EstadoDaRodada = {
+  passouParaHumano: boolean;
+  /** A conversa já tem a pergunta do prazo, feita por nós. */
+  jaPerguntouPrazo: boolean;
+  /** Encaminhamento de qualificado barrado nesta rodada: o motor envia a pergunta do prazo. */
+  faltaPrazo: boolean;
+};
 
 const ESQUEMAS = {
   salvar_contato: z.object({
@@ -24,7 +32,11 @@ const ESQUEMAS = {
     descricao: z.string().trim().max(2000).optional(),
     prazo: z.string().trim().max(20).optional(),
   }),
-  passar_para_humano: z.object({ motivo: z.string().trim().min(1).max(500) }),
+  passar_para_humano: z.object({
+    motivo: z.string().trim().min(1).max(500),
+    qualificado: z.boolean().default(false),
+    prazo: z.string().trim().max(200).optional(),
+  }),
 };
 
 export function ferramentasDoSdr(
@@ -134,14 +146,26 @@ export function ferramentasDoSdr(
         "Passa a conversa para uma pessoa da equipe e para de responder sozinho. Use quando pedirem uma pessoa, houver reclamação, ou faltar informação na base.",
       parametros: {
         type: "object",
-        properties: { motivo: { type: "string", description: "Por que precisa de uma pessoa, em uma frase" } },
-        required: ["motivo"],
+        properties: {
+          motivo: { type: "string", description: "Por que precisa de uma pessoa, em uma frase" },
+          qualificado: {
+            type: "boolean",
+            description:
+              "true quando o contato está pronto para seguir para proposta, orçamento, visita ou compra. false para pedido de pessoa, suporte, reclamação, desconto, indicação ou assunto fora da base",
+          },
+          prazo: { type: "string", description: "Quando o contato disse que pretende começar. Vazio se não disse" },
+        },
+        required: ["motivo", "qualificado"],
         additionalProperties: false,
       },
       async executar(entrada) {
         const v = ESQUEMAS.passar_para_humano.safeParse(entrada);
         if (!v.success) return "entrada inválida";
-        await passarParaHumano(workspaceId, contatoId, conversaId, v.data.motivo, agora());
+        const { qualificado, prazo } = v.data;
+        estado.faltaPrazo = qualificado && !prazo && !estado.jaPerguntouPrazo;
+        if (estado.faltaPrazo) return `ainda não passei: antes falta só perguntar o prazo. Responda apenas: ${PERGUNTA_DO_PRAZO}`;
+        const motivo = prazo ? `${v.data.motivo} Prazo: ${dadoDeTerceiro(prazo, 200)}` : v.data.motivo;
+        await passarParaHumano(workspaceId, contatoId, conversaId, motivo, agora());
         estado.passouParaHumano = true;
         return "conversa passada para a equipe; despeça-se avisando que alguém vai continuar o atendimento";
       },
