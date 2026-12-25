@@ -1,5 +1,6 @@
 import { sql } from "kysely";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { RESERVA_SEM_DADO } from "@/lib/sdr/perguntas";
 import { PERGUNTA_DO_PRAZO } from "@/lib/sdr/prazo";
 import { cifrar } from "@/server/cifra";
 import { definirIAParaTestes, type RespostaIA } from "@/server/sdr/ia";
@@ -137,6 +138,46 @@ describe("SDR: a última pergunta antes de encaminhar", () => {
     await saida().set({ status: "enviada" }).execute();
     await sql`update mensagens set autor = 'humano', direcao = 'saida', criado_em = now() + interval '1 minute' where autor = 'contato'`.execute(banco.db);
     await naoEncaminha();
+  });
+
+  const P1 = "É para você ou para a empresa?";
+  const P2 = "Como prefere pagar?";
+  const comPerguntas = () => banco.db.updateTable("sdr_config").set({ perguntas: [P1, P2] }).execute();
+  const fechar = { motivo: "quer fechar", qualificado: true };
+
+  it("perguntas da empresa saem uma por mensagem, antes do prazo, e só então encaminha", async () => {
+    await comPerguntas();
+    await rodada("quero fechar", "2026-11-18T10:00:00", fechar);
+    await rodada("pra mim", "2026-11-18T10:01:00", { ...fechar, respondidas: [1] });
+    await rodada("no cartão", "2026-11-18T10:02:00", { ...fechar, respondidas: [1, 2] });
+    expect(enviadas()).toEqual([P1, P2, PERGUNTA_DO_PRAZO]);
+    expect((await conversa()).humano_desde).toBeNull();
+    expect(await rodada("mês que vem", "2026-11-18T10:03:00", null)).toBe("humano");
+  });
+
+  it("quem só diz 'não sei' recebe a reserva e não vai à equipe pelo prazo nem pelo silêncio", async () => {
+    await comPerguntas();
+    await rodada("quero fechar", "2026-11-18T10:00:00", fechar);
+    await rodada("não sei", "2026-11-18T10:01:00", fechar);
+    await rodada("não sei", "2026-11-18T10:02:00", fechar);
+    const [t] = (await tarefasDoPrazo()).slice(-1);
+    expect(await silencio(t?.dados as Record<string, unknown>, "2026-11-18T12:30:00")).toBe("velho");
+    await rodada("ainda não sei", "2026-11-18T10:03:00", null);
+    expect(enviadas()).toEqual([P1, P2, PERGUNTA_DO_PRAZO, RESERVA_SEM_DADO]);
+    expect((await conversa()).humano_desde).toBeNull();
+    await rodada("não sei mesmo", "2026-11-18T10:04:00", fechar);
+    const tarefa = await banco.db.selectFrom("tarefas").select("descricao").executeTakeFirstOrThrow();
+    expect(tarefa.descricao).toContain("não está qualificado");
+    expect(enviadas().filter((e) => e === RESERVA_SEM_DADO)).toHaveLength(1);
+  });
+
+  it("silêncio numa pergunta da empresa encaminha quem já disse um dado", async () => {
+    await comPerguntas();
+    await rodada("quero fechar", "2026-11-18T10:00:00", fechar);
+    await rodada("pra minha empresa", "2026-11-18T10:01:00", { ...fechar, respondidas: [1] });
+    const [t] = (await tarefasDoPrazo()).slice(-1);
+    expect(await silencio(t?.dados as Record<string, unknown>, "2026-11-18T12:30:00")).toBe("encaminhado");
+    expect(enviadas()).toEqual([P1, P2]);
   });
 
   it("fora do horário espera a próxima janela; depois de 48 h não faz nada", async () => {

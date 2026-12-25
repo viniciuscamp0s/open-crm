@@ -33,6 +33,25 @@ corte pelo que o contato disse. Sem o valor, o follow-up segue como sempre. Sem 
 Isto é regra de prompt, não trava de código. Se encaminhar sem o valor custar caro no seu negócio, some uma checagem em
 `server/sdr/ferramentas.ts` (`passar_para_humano`) que recuse o encaminhamento qualificado sem o valor dito.
 
+### Perguntas antes de encaminhar
+
+Formulário preenchido não qualifica: se o SDR encaminha só com o cadastro, a conversa fica rasa e a proposta vira um
+documento sem valor. Escreva em Configurações > Agente SDR, no campo "Perguntas antes de encaminhar", o que a equipe
+precisa saber (uma por linha, até 8). O SDR faz uma por mensagem, na ordem, e termina pela do prazo (abaixo). Medido em
+atendimento real: com o roteiro de perguntas, 55% de quem respondeu chegou a 4 mensagens ou mais; no roteiro curto, 38%
+(os anúncios também mudaram no período: é indício, não prova). Com o campo vazio, vale só a pergunta do prazo.
+
+| Trava | Como funciona |
+|---|---|
+| Cadastro não substitui | Só se pula o que o contato respondeu na própria conversa (a IA informa em `respondidas`) |
+| Não passa sem perguntar | `passar_para_humano` qualificado com pergunta faltando não encaminha: sai a pergunta exata, escrita pelo sistema, sem outra chamada à IA |
+| Uma vez cada | Qualquer resposta serve e nenhuma se repete |
+| Só com algum dado | Quem respondeu tudo com "não sei" recebe uma vez o pedido de pelo menos um detalhe e não vai à equipe como qualificado. Se insistir sem dizer nada, a conversa passa para a equipe com o aviso "não está qualificado" no motivo, sem repetir a mensagem |
+| Silêncio | 2 horas sem resposta a uma dessas perguntas: quem já disse algum dado vai para a equipe sem receber nada; quem não disse nenhum fica com o follow-up |
+
+O que é só desejável (um documento, um endereço) não entra nesse campo: escreva nas instruções como pedido opcional,
+que vai numa única mensagem final. As frases e a regra estão em `lib/sdr/perguntas.ts`.
+
 ### A última pergunta: quando pretende começar
 
 Antes de encaminhar um contato pronto para seguir (proposta, orçamento, visita, compra), o SDR pergunta uma vez
@@ -43,7 +62,8 @@ isso no motivo da tarefa. As travas são de código:
 |---|---|
 | Não passa sem perguntar | `passar_para_humano` com `qualificado` e sem `prazo` não encaminha: sai a pergunta exata, escrita pelo sistema, sem depender do que a IA escreveu |
 | Uma vez só | Se a conversa já tem a pergunta (mesmo parafraseada), ou o contato já disse o prazo, não se pergunta |
-| Qualquer resposta serve | A resposta seguinte encaminha, mesmo que a IA esqueça a ferramenta |
+| Perguntas da empresa | Se ainda falta alguma, ela sai antes, mesmo que o contato já tenha respondido o prazo |
+| Qualquer resposta serve | A resposta seguinte encaminha, mesmo que a IA esqueça a ferramenta (com perguntas da empresa, valem as travas acima) |
 | Silêncio | 2 horas sem resposta, o contato vai para a equipe sozinho e **não recebe nada**. Só de segunda a sábado, das 08h às 20h; fora disso espera. Depois de 48 horas, ou se o contato ou alguém da equipe escreveu, não faz nada |
 | Nunca é barrado | Pedido de pessoa, suporte, reclamação, desconto, indicação e assunto fora da base (`qualificado` falso) |
 
@@ -91,7 +111,7 @@ Presas ao espaço e ao contato da conversa (`server/sdr/ferramentas.ts`); toda e
 | `salvar_contato` | Grava nome e e-mail que o contato disse |
 | `criar_tarefa` | Cria tarefa para a equipe sobre o contato (retorno, visita, ligação), com prazo opcional |
 | `consultar_negocios` | Lê os negócios do contato (título, etapa, valor, situação) |
-| `passar_para_humano` | Passa para a equipe: o SDR e o follow-up param, e nasce uma tarefa com o motivo. Recebe `qualificado` e `prazo`; qualificado sem prazo, antes de a pergunta ser feita, não passa |
+| `passar_para_humano` | Passa para a equipe: o SDR e o follow-up param, e nasce uma tarefa com o motivo. Recebe `qualificado`, `prazo` e `respondidas`; qualificado com pergunta faltando (da empresa ou do prazo) não passa |
 
 ## Conferência (preço, link e estilo)
 

@@ -18,6 +18,7 @@ export function montarSistema(p: {
   nomeEmpresa: string;
   promptEmpresa: string;
   base: ItemBase[];
+  perguntas?: readonly string[];
 }): { texto: string; fontes: string; cortado: boolean } {
   const quem = p.nomeAtendente?.trim()
     ? `Seu nome é ${p.nomeAtendente.trim()} e você atende pela empresa ${p.nomeEmpresa}.`
@@ -45,9 +46,21 @@ export function montarSistema(p: {
     quem,
     `# Instruções da empresa\n${instrucoes || "(sem instruções adicionais)"}`,
     `# Base de conhecimento\n${base || "(vazia)"}`,
-  ].join("\n\n");
+    blocoDasPerguntas(p.perguntas ?? []),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
   // A conferência só aceita preço e link que estejam nessas fontes.
   return { texto, fontes: `${instrucoes}\n\n${base}`, cortado };
+}
+
+function blocoDasPerguntas(perguntas: readonly string[]): string {
+  if (!perguntas.length) return "";
+  return [
+    "# Perguntas antes de encaminhar",
+    "Antes de chamar a equipe com qualificado, faça estas perguntas, uma por mensagem, nesta ordem e com estas palavras, e por último a do prazo. Só pule a que o contato já respondeu na própria conversa: o cadastro do formulário e o que o CRM já tem não substituem nenhuma. Qualquer resposta serve e nenhuma se repete. Em respondidas, informe os números das que o contato já respondeu (\"não sei\" não é resposta).",
+    ...perguntas.map((pergunta, i) => `${i + 1}. "${pergunta}"`),
+  ].join("\n");
 }
 
 export type DadosDoContato = {

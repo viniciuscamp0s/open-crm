@@ -630,4 +630,32 @@ td a:hover {
   td a {
     min-height: 44px;
   }
+  /* Caixa de marcar: o toque é de 44 px, o desenho continua pequeno. */
+  input[type="checkbox"] {
+    appearance: none;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    display: inline-grid;
+    place-content: center;
+    vertical-align: middle;
+  }
+  input[type="checkbox"]::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    line-height: 18px;
+    text-align: center;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+  }
+  input[type="checkbox"]:checked::before {
+    content: "✓";
+    background: var(--marca);
+    border-color: var(--marca);
+    color: #fff;
+  }
 }

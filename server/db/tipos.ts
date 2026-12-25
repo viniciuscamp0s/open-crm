@@ -274,6 +274,7 @@ export interface TabelaSdrConfig {
   nome_atendente: string | null;
   prompt: ColumnType<string, string | undefined, string>;
   teto_tokens_dia: Inteiro;
+  perguntas: ColumnType<string[], string[] | undefined, string[]>;
   atualizado_em: Atualizado;
 }
 

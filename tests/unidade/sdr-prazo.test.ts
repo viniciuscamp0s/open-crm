@@ -1,9 +1,30 @@
 import { describe, expect, it } from "vitest";
 import { dentroDaJanela, proximoHorarioPermitido } from "@/lib/follow-up/janela";
+import { pendencia, respostaComDado } from "@/lib/sdr/perguntas";
 import { JANELA_DO_PRAZO, PERGUNTA_DO_PRAZO, perguntouPrazo } from "@/lib/sdr/prazo";
 
 const br = (iso: string) => new Date(`${iso}-03:00`);
 const FUSO = "America/Sao_Paulo";
+
+describe("perguntas antes de encaminhar", () => {
+  const perguntas = ["É para você ou para a empresa?"];
+  const turnos = [{ papel: "contato" as const, texto: "quero" }];
+
+  it("a primeira que falta sai antes do prazo; respondida na conversa não se repete", () => {
+    const base = { perguntas, turnos, respondidas: [] as number[] };
+    expect(pendencia(base)).toEqual({ tipo: "pergunta", texto: perguntas[0] });
+    expect(pendencia({ ...base, respondidas: [1] })).toEqual({ tipo: "pergunta", texto: PERGUNTA_DO_PRAZO });
+    expect(pendencia({ ...base, respondidas: [1], prazo: "este mês" })).toBeNull();
+    expect(pendencia({ ...base, perguntas: [], prazo: "este mês" })).toBeNull();
+  });
+
+  it("'não sei' e pergunta de volta não são dado", () => {
+    expect(respostaComDado("não sei ainda")).toBe(false);
+    expect(respostaComDado("Sei lá")).toBe(false);
+    expect(respostaComDado("quanto custa?")).toBe(false);
+    expect(respostaComDado("não, é alugado")).toBe(true);
+  });
+});
 
 describe("pergunta do prazo", () => {
   it("reconhece a pergunta e paráfrases; outras perguntas com 'quando' não contam", () => {

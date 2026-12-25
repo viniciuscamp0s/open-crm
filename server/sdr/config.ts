@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { diaNoFuso, situacaoDoTeto, type SituacaoDoTeto, ultimosDias } from "@/lib/sdr/gasto";
+import { LIMITE_PERGUNTA_CARACTERES, LIMITE_PERGUNTAS } from "@/lib/sdr/perguntas";
 import { LIMITE_BASE_CARACTERES } from "@/lib/sdr/prompt";
 import { falha, ok, type Resultado } from "@/lib/resultado";
 import { normalizarTelefone } from "@/lib/telefone";
@@ -24,6 +25,7 @@ export type ConfigSdrNaTela = {
   nomeAtendente: string;
   prompt: string;
   tetoTokensDia: number;
+  perguntas: string[];
   hoje: SituacaoDoTeto;
   dias: { dia: string; tokens: number; chamadas: number }[];
   base: { id: string; tipo: "faq" | "pdf"; titulo: string; tamanho: number }[];
@@ -61,6 +63,7 @@ export function lerConfigSdr(ctx: Ctx, agora: Date = new Date()): Promise<Result
       nomeAtendente: c?.nome_atendente ?? "",
       prompt: c?.prompt ?? "",
       tetoTokensDia: teto,
+      perguntas: c?.perguntas ?? [],
       hoje: situacaoDoTeto(hoje?.tokens_entrada ?? 0, hoje?.tokens_saida ?? 0, teto),
       dias: dias.map((dia) => {
         const g = porDia.get(dia);
@@ -83,6 +86,13 @@ const dadosConfig = z.object({
   nomeAtendente: z.string().trim().max(80).default(""),
   prompt: z.string().max(20000).default(""),
   tetoTokensDia: z.coerce.number().int().min(1000).max(100_000_000),
+  // Uma pergunta por linha.
+  perguntas: z
+    .string()
+    .max(4000)
+    .default("")
+    .transform((t) => t.split("\n").map((l) => l.trim()).filter(Boolean))
+    .pipe(z.array(z.string().max(LIMITE_PERGUNTA_CARACTERES)).max(LIMITE_PERGUNTAS)),
 });
 
 export function salvarConfigSdr(ctx: Ctx, entrada: unknown): Promise<Resultado<null>> {
@@ -107,6 +117,7 @@ export function salvarConfigSdr(ctx: Ctx, entrada: unknown): Promise<Resultado<n
       nome_atendente: d.nomeAtendente || null,
       prompt: d.prompt,
       teto_tokens_dia: d.tetoTokensDia,
+      perguntas: d.perguntas,
       // Chave em branco no formulário = manter a que já está salva.
       ...(d.chave ? { chave_cifrada: cifrar(d.chave) } : {}),
     };

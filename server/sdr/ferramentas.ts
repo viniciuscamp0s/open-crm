@@ -2,8 +2,8 @@ import "server-only";
 import { z } from "zod";
 import { deCampoDataHora } from "@/lib/agenda";
 import { formatarReais } from "@/lib/dinheiro";
-import { PERGUNTA_DO_PRAZO } from "@/lib/sdr/prazo";
-import { dadoDeTerceiro } from "@/lib/sdr/prompt";
+import { pendencia } from "@/lib/sdr/perguntas";
+import { dadoDeTerceiro, type Turno } from "@/lib/sdr/prompt";
 import { normalizarBusca, normalizarEmail } from "@/lib/texto";
 import { registrarEvento } from "@/server/crm/linha-do-tempo";
 import { comEspaco } from "@/server/db/contexto";
@@ -16,11 +16,14 @@ import type { Ferramenta } from "./ia";
 
 export type EstadoDaRodada = {
   passouParaHumano: boolean;
-  /** A conversa já tem a pergunta do prazo, feita por nós. */
-  jaPerguntouPrazo: boolean;
-  /** Encaminhamento de qualificado barrado nesta rodada: o motor envia a pergunta do prazo. */
-  faltaPrazo: boolean;
+  /** As perguntas da empresa e a conversa, para saber o que ainda falta perguntar. */
+  perguntas: readonly string[];
+  turnos: readonly Turno[];
+  /** Encaminhamento de qualificado barrado nesta rodada: o motor envia este texto. */
+  barrado: string | null;
 };
+
+export const SEM_DADO = "Não informou nenhum dado na conversa, não está qualificado.";
 
 const ESQUEMAS = {
   salvar_contato: z.object({
@@ -36,6 +39,7 @@ const ESQUEMAS = {
     motivo: z.string().trim().min(1).max(500),
     qualificado: z.boolean().default(false),
     prazo: z.string().trim().max(200).optional(),
+    respondidas: z.array(z.coerce.number().int()).max(20).default([]),
   }),
 };
 
@@ -154,6 +158,11 @@ export function ferramentasDoSdr(
               "true quando o contato está pronto para seguir para proposta, orçamento, visita ou compra. false para pedido de pessoa, suporte, reclamação, desconto, indicação ou assunto fora da base",
           },
           prazo: { type: "string", description: "Quando o contato disse que pretende começar. Vazio se não disse" },
+          respondidas: {
+            type: "array",
+            items: { type: "integer" },
+            description: "Números das perguntas antes de encaminhar que o contato já respondeu na conversa (o cadastro não conta)",
+          },
         },
         required: ["motivo", "qualificado"],
         additionalProperties: false,
@@ -161,10 +170,14 @@ export function ferramentasDoSdr(
       async executar(entrada) {
         const v = ESQUEMAS.passar_para_humano.safeParse(entrada);
         if (!v.success) return "entrada inválida";
-        const { qualificado, prazo } = v.data;
-        estado.faltaPrazo = qualificado && !prazo && !estado.jaPerguntouPrazo;
-        if (estado.faltaPrazo) return `ainda não passei: antes falta só perguntar o prazo. Responda apenas: ${PERGUNTA_DO_PRAZO}`;
-        const motivo = prazo ? `${v.data.motivo} Prazo: ${dadoDeTerceiro(prazo, 200)}` : v.data.motivo;
+        const { qualificado, prazo, respondidas } = v.data;
+        const falta = qualificado
+          ? pendencia({ perguntas: estado.perguntas, turnos: estado.turnos, respondidas, prazo })
+          : null;
+        estado.barrado = falta?.tipo === "pergunta" ? falta.texto : null;
+        if (estado.barrado) return `ainda não passei: antes falta perguntar. Responda apenas: ${estado.barrado}`;
+        const comPrazo = prazo ? `${v.data.motivo} Prazo: ${dadoDeTerceiro(prazo, 200)}` : v.data.motivo;
+        const motivo = falta?.tipo === "sem_dado" ? `${SEM_DADO} ${comPrazo}` : comPrazo;
         await passarParaHumano(workspaceId, contatoId, conversaId, motivo, agora());
         estado.passouParaHumano = true;
         return "conversa passada para a equipe; despeça-se avisando que alguém vai continuar o atendimento";

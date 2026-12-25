@@ -110,6 +110,16 @@ export default async function PaginaSdr() {
             Instruções da empresa (o que vende, para quem, tom, o que perguntar, quando passar para a equipe)
             <textarea name="prompt" rows={10} maxLength={20000} defaultValue={c.prompt} />
           </label>
+          <label>
+            Perguntas antes de encaminhar (uma por linha, até 8; vazio = só quando pretende começar)
+            <textarea
+              name="perguntas"
+              rows={4}
+              maxLength={4000}
+              defaultValue={c.perguntas.join("\n")}
+              placeholder="É para você ou para a sua empresa?"
+            />
+          </label>
         </Formulario>
       </section>
 

@@ -25,6 +25,9 @@ código: não repita no prompt. As instruções descrevem só o negócio.
    - **Tom de voz:** 3 a 6 linhas, com as palavras que a marca usa e as que nunca usa.
    - **Objeções:** cada uma com a resposta curta entre aspas, que já conduz ao próximo passo.
    - **Quando chamar a equipe** e **o que nunca dizer**.
+   **Perguntas antes de encaminhar:** o que a equipe precisa saber para a proposta não ser genérica vai no campo
+   próprio da tela (uma por linha, até 8), com as palavras exatas, e não no roteiro. O cadastro não substitui nenhuma;
+   quem não disser nenhum dado não é encaminhado como qualificado (`docs/sdr.md`).
    **Valor exato:** se o formulário entrega o dado que decide a proposta só em faixa ("de 1 mil a 3 mil por mês") e a
    proposta depende do número, escreva no roteiro "pedir o valor exato de <dado> antes de encaminhar". A abertura não
    muda; o pedido vem depois da primeira resposta do contato. Sem isso, o SDR trata a faixa como já respondida.
@@ -36,7 +39,7 @@ código: não repita no prompt. As instruções descrevem só o negócio.
    horário, links), com a resposta exata. Tabela ou catálogo em PDF com texto entra pelo envio de PDF. Todo preço e
    todo link que o SDR puder citar precisa estar escrito ali, exatamente: a conferência barra o resto.
 4. Na tela Configurações > Agente SDR: provedor e chave (a pessoa cola a chave; nunca peça a chave no chat), nome de
-   quem atende, instruções, teto diário, **modo Teste** com o número da pessoa em "Números de teste". Ligue.
+   quem atende, instruções, perguntas antes de encaminhar, teto diário, **modo Teste** com o número da pessoa em "Números de teste". Ligue.
 5. Peça à pessoa para conversar pelo WhatsApp como se fosse um cliente: perguntar preço, pedir link, pedir uma pessoa.
    Confira em Conversas: respostas curtas, preço só da base, passagem para a equipe quando pediu.
 6. Ajuste as instruções pelo que viu e repita o teste com os mesmos casos, anotando o que consertou e o que quebrou

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-25
+
+SDR: perguntas antes de encaminhar. Migração 0010 (uma coluna em `sdr_config`; rode `npm run db:migrar` ou suba o
+servidor). Com o campo vazio, nada muda.
+
+- Campo "Perguntas antes de encaminhar" em Configurações > Agente SDR: o SDR faz uma por mensagem e termina pelo
+  prazo. O cadastro do formulário não substitui nenhuma.
+- Trava de código: com pergunta faltando, o encaminhamento qualificado vira a pergunta, sem outra chamada à IA.
+- Quem não disse nenhum dado não vai à equipe como qualificado, nem pela resposta ao prazo nem pelo silêncio
+  (`docs/sdr.md`, "Perguntas antes de encaminhar").
+
 ## 2026-12-24
 
 SDR: a última pergunta antes de encaminhar. Sem migração e sem mudança de configuração.

@@ -27,6 +27,7 @@ export async function acaoSalvarSdr(_: EstadoForm, dados: FormData): Promise<Est
     nomeAtendente: f.nomeAtendente,
     prompt: f.prompt,
     tetoTokensDia: f.tetoTokensDia,
+    perguntas: f.perguntas,
   });
   revalidatePath("/config/sdr");
   return paraEstado(r);
